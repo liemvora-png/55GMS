@@ -9,6 +9,7 @@
     "start": "node .",
     "dev": "STATIC_ROOT=static node .",
     "smoke": "node scripts/smoke.mjs",
+    "check:nav": "node scripts/check-nav.mjs",
     "serve": "npm run build && node .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

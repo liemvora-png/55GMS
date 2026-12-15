@@ -147,6 +147,31 @@ function protectAndEncode(html) {
   return work.replace(/\u0000(\d+)\u0000/g, (_, n) => tokens[+n]);
 }
 
+// The one canonical navbar. The source pages each carry a copy for
+// unbuilt serving (node . over static/), and those copies drifted (missing
+// aria-labels on the icon links, inconsistent title attributes), so the
+// build replaces whatever navbar a page has with this block. Pages without
+// a .navbar (browser, embed, misc games) are untouched. A page that marks
+// its own nav link aria-current="page" keeps that marker, moved onto the
+// canonical anchor for the same href.
+const NAV_HTML = `<nav><div class="navbar"><a id="nav-title" class="title" href="/">Reds Exploit Corner</a><a href="/g"><i class="fa-solid fa-gamepad">&nbsp;</i>Games</a><a href="/a"><i class="fa-solid fa-box-archive">&nbsp;</i>Apps</a><a href="/-"><i class="fa-solid fa-tv">&nbsp;</i>Media</a><a href="/s"><i class="fa-solid fa-gears">&nbsp;</i>Settings</a><a href="/chat" aria-label="Chat"><i class="fa-solid fa-comments">&nbsp;</i></a><a href="/profile" aria-label="Profile"><i class="fa-solid fa-user"></i></a></div></nav>`;
+const NAV_RE = /<nav>\s*<div class="navbar">[\s\S]*?<\/div>\s*<\/nav>/;
+
+function canonicalNav(pageHtml) {
+  const match = pageHtml.match(NAV_RE);
+  if (!match) return pageHtml;
+  let nav = NAV_HTML;
+  const currentTag = match[0].match(/<a\b[^>]*aria-current="page"[^>]*>/);
+  const currentHref = currentTag?.[0].match(/href="([^"]+)"/)?.[1];
+  if (currentHref) {
+    nav = nav.replace(
+      `href="${currentHref}"`,
+      `href="${currentHref}" aria-current="page"`,
+    );
+  }
+  return pageHtml.replace(NAV_RE, nav);
+}
+
 // Links to features the env leaves off (utils/features.js). The server
 // redirects their pages home, so the built pages drop the links to them.
 function disabledNavLinks() {
@@ -185,6 +210,7 @@ export async function transformHtml(outStatic) {
   for (const file of await builtPages(outStatic)) {
     const entry = path.relative(outStatic, file);
     let original = await readFile(file, "utf8");
+    original = canonicalNav(original);
     if (navLinks) original = original.replace(navLinks, "");
     const before = visibleText(original);
 
