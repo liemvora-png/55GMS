@@ -74,7 +74,11 @@ brand hue without recording that decision here first.
   shrinking text.
 - Radii are small and token-driven (`--site-radius-sm` 6px, `md` 8px, `lg`
   10px, `xl` 14px; chat/profile mirrors match). Pills are only for functional
-  circles and switches, never as the default card/button shape.
+  circles and switches, never as the default card/button shape. One named
+  exception: the homepage search field is a floating bubble
+  (`--site-radius-pill` + `--site-control-shadow` with a leading search
+  icon), and the homepage hero (title + bubble) sits centered in the first
+  screen.
 
 ## Focus, states, and motion
 
