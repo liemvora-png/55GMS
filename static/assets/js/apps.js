@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     apps.sort((a, b) => a.name.localeCompare(b.name));
 
     const fragment = document.createDocumentFragment();
-    apps.forEach((app) => fragment.appendChild(createAppCard(app)));
+    apps.forEach((app, index) => fragment.appendChild(createAppCard(app, index)));
     gameContainer.appendChild(fragment);
 
     const searchbar = document.querySelector(".searchbar");
@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 });
 
-function createAppCard(app) {
+function createAppCard(app, index) {
   const card = document.createElement("div");
   card.className = "game";
 
@@ -60,7 +60,13 @@ function createAppCard(app) {
   image.alt = "";
   image.width = 175;
   image.height = 175;
-  image.loading = "eager";
+  if (index < 12) {
+    image.loading = "eager";
+    image.fetchPriority = "high";
+  } else {
+    image.loading = "lazy";
+    image.fetchPriority = "low";
+  }
   image.src = app.image;
 
   const label = document.createElement("p");

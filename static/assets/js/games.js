@@ -123,7 +123,13 @@ async function loadGames() {
     const cards = games.map(createGameCard).filter(Boolean);
     const fragment = document.createDocumentFragment();
     cards.forEach(({ card, image, imageUrl }, index) => {
-      if (index < PRIORITY_THUMBNAILS) image.fetchPriority = "high";
+      if (index < PRIORITY_THUMBNAILS) {
+        image.loading = "eager";
+        image.fetchPriority = "high";
+      } else {
+        image.loading = "lazy";
+        image.fetchPriority = "low";
+      }
       image.addEventListener(
         "error",
         () => card.classList.add("game-image-error"),
@@ -290,7 +296,7 @@ function createGameCard(game) {
   image.alt = "";
   image.width = 175;
   image.height = 175;
-  image.loading = "eager";
+  image.loading = "lazy";
 
   const label = document.createElement("p");
   label.className = "text";
