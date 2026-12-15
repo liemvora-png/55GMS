@@ -1,5 +1,5 @@
 .home-main {
-  padding: 0;
+  padding: 0 0 120px;
   min-height: calc(100vh - 110px);
   display: flex;
   flex-direction: column;
@@ -35,7 +35,9 @@
   pointer-events: none;
 }
 
-.form__input {
+/* style.css loads after this file and styles .form__input; the .searchbar
+   ancestor wins on specificity and keeps the bubble. */
+.searchbar .form__input {
   box-sizing: border-box;
   padding: 16px 28px 16px 52px;
   width: 100%;
@@ -55,17 +57,17 @@
   margin: 0;
 }
 
-.form__input::placeholder {
+.searchbar .form__input::placeholder {
   color: var(--site-placeholder, #6f6f68);
   text-align: left;
 }
 
-.form__input:hover {
+.searchbar .form__input:hover {
   background: var(--site-search-hover-bg, #ffffff);
   border-color: var(--site-control-border-hover, #8d8d84);
 }
 
-.form__input:focus {
+.searchbar .form__input:focus {
   background: var(--site-search-hover-bg, #ffffff);
   border-color: var(--site-control-border-hover, #8d8d84);
   box-shadow: var(--site-search-glow-shadow, 0 4px 12px rgba(23, 23, 22, 0.1));
@@ -137,7 +139,7 @@
 }
 
 @media (max-width: 640px) {
-  .form__input {
+  .searchbar .form__input {
     font-size: 1rem;
     padding: 14px 20px 14px 46px;
   }
@@ -146,7 +148,9 @@
     left: 16px;
     font-size: 16px;
   }
+}
 
+@media (max-width: 900px) {
   .info {
     position: static;
     display: flex;
