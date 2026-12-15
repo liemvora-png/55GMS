@@ -40,8 +40,8 @@
   --p-danger-text: #ffd3d8;
   --p-success: #45d483;
   --p-warning: #f5a623;
-  --p-radius: 12px;
-  --p-radius-sm: 8px;
+  --p-radius: 8px;
+  --p-radius-sm: 6px;
   --p-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --p-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --p-fast: 120ms;

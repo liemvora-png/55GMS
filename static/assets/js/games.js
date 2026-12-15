@@ -144,7 +144,9 @@ async function loadGames() {
 
     const searchbar = document.querySelector(".searchbar");
     if (searchbar) {
-      searchbar.placeholder = `Click here or type to search through our ${games.length} games!`;
+      searchbar.placeholder = window.matchMedia("(max-width: 600px)").matches
+        ? "Search games"
+        : `Click here or type to search through our ${games.length} games!`;
     }
     applyGameFilters();
     animateFirstScreen(cards);

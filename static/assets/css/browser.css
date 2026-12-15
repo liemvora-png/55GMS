@@ -763,7 +763,7 @@ button {
   padding: 4px;
   overflow-y: auto;
   list-style: none;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--chrome);
   box-shadow: var(--shadow-pop);
   animation: pop-up 140ms var(--ease);

@@ -69,8 +69,12 @@ brand hue without recording that decision here first.
 - **Comic Sans** in `unity-cdn-loader.css` is a deliberate, contained joke for
   the Unity loading screen; it stays out of site UI.
 - Display type: the homepage title scales with `clamp(2.5rem, 1rem + 6vw,
-  4.5rem)`. Functional UI text never goes below 11px; shrink containers or
-  abbreviate labels instead of shrinking text.
+  4.5rem)` at weight 700 with `-0.02em` tracking. Functional UI text never
+  goes below 11px; shrink containers or abbreviate labels instead of
+  shrinking text.
+- Radii are small and token-driven (`--site-radius-sm` 6px, `md` 8px, `lg`
+  10px, `xl` 14px; chat/profile mirrors match). Pills are only for functional
+  circles and switches, never as the default card/button shape.
 
 ## Focus, states, and motion
 

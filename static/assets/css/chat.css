@@ -92,8 +92,8 @@
   /* Shape */
   --chat-radius-sm: 6px;
   --chat-radius-md: 8px;
-  --chat-radius-lg: 12px;
-  --chat-radius-bubble: 16px;
+  --chat-radius-lg: 9px;
+  --chat-radius-bubble: 10px;
   --chat-radius-bubble-joined: 5px;
 
   /* Sizing */
@@ -1423,7 +1423,7 @@ body.chat-page {
   color: var(--chat-text);
   background: var(--chat-popover-bg);
   border: 1px solid var(--chat-control-border);
-  border-radius: 14px;
+  border-radius: 8px;
   box-shadow: var(--chat-shadow-pop);
   cursor: pointer;
   font-size: 12px;

@@ -30,7 +30,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const searchbar = document.querySelector(".searchbar");
     if (searchbar) {
-      searchbar.placeholder = `Click here to search through our ${apps.length} apps!`;
+      searchbar.placeholder = window.matchMedia("(max-width: 600px)").matches
+        ? "Search apps"
+        : `Click here to search through our ${apps.length} apps!`;
     }
   } catch (error) {
     gameContainer.textContent =

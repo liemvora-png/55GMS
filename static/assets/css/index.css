@@ -6,25 +6,17 @@
   font-size: clamp(2.5rem, 1rem + 6vw, 4.5rem);
   color: var(--site-text, #ffffff);
   font-weight: bold;
+  letter-spacing: -0.02em;
   margin-bottom: 5px;
   font-family: "Roboto", serif;
   text-align: center;
   padding-top: 2vh;
 }
 
-#sub {
-  font-size: 17px;
-  color: var(--site-muted, #cedcf0);
-  margin-bottom: 2px;
-  font-family: "Roboto", serif;
-  text-align: center;
-  cursor: pointer;
-}
-
 .form__input {
   padding: 1.2vw;
   width: 50%;
-  border-radius: 5px;
+  border-radius: var(--site-radius-sm, 6px);
   background: var(--site-input-bg, #2a3a5b);
   text-align: center;
   font-size: 24px;
@@ -111,8 +103,8 @@
 }
 
 @media (max-width: 640px) {
-  .form__input {
-    font-size: 1.15rem;
+  .home-main .form__input {
+    font-size: 1rem;
   }
 
   .info {
