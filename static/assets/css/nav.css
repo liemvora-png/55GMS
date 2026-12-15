@@ -12,7 +12,7 @@
   padding: 10px 128px;
   overflow: hidden;
   color: var(--site-text, #fff);
-  background: var(--site-surface-2, #5e7594);
+  background: var(--site-surface-2, #425e79);
   border: 1px solid var(--site-border, #353d49);
   border-radius: var(--site-radius-md, 14px);
   box-shadow:

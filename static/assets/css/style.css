@@ -2,24 +2,24 @@
 
 :root {
   color-scheme: dark;
-  --site-bg: #5e7594;
+  --site-bg: #3e5871;
   --site-grid-line: transparent;
   --site-text: #ffffff;
-  --site-muted: #b5cae0;
-  --site-surface: #7a8fab;
-  --site-surface-2: #5e7594;
-  --site-surface-3: #4a5f7a;
-  --site-border: #353d49;
+  --site-muted: #cedcf0;
+  --site-surface: #46607c;
+  --site-surface-2: #425e79;
+  --site-surface-3: #31465e;
+  --site-border: #2e4159;
   --site-button: #413d3d;
   --site-button-hover: #2f2b2b;
   --site-accent: #f5b942;
   --site-accent-hover: #f8cd6b;
-  --site-accent-text: #484c51;
-  --site-link: #f1a727;
-  --site-link-hover: #f1d41d;
-  --site-input-bg: #7a8fab;
+  --site-accent-text: #3a2e12;
+  --site-link: #ffd97a;
+  --site-link-hover: #ffe9a8;
+  --site-input-bg: #46607c;
   --site-input-text: #ffffff;
-  --site-placeholder: #f0f6ff;
+  --site-placeholder: #dce9f5;
   --site-shadow: rgba(0, 0, 0, 0.24);
   --site-radius-sm: 10px;
   --site-radius-md: 14px;
@@ -76,24 +76,24 @@
 }
 
 :root[data-theme="legacy"] {
-  --site-bg: #5e7594;
+  --site-bg: #3e5871;
   --site-grid-line: transparent;
   --site-text: #ffffff;
-  --site-muted: #b5cae0;
-  --site-surface: #7a8fab;
-  --site-surface-2: #5e7594;
-  --site-surface-3: #4a5f7a;
-  --site-border: #353d49;
+  --site-muted: #cedcf0;
+  --site-surface: #46607c;
+  --site-surface-2: #425e79;
+  --site-surface-3: #31465e;
+  --site-border: #2e4159;
   --site-button: #413d3d;
   --site-button-hover: #2f2b2b;
   --site-accent: #f5b942;
   --site-accent-hover: #f8cd6b;
-  --site-accent-text: #484c51;
-  --site-link: #f1a727;
-  --site-link-hover: #f1d41d;
-  --site-input-bg: #7a8fab;
+  --site-accent-text: #3a2e12;
+  --site-link: #ffd97a;
+  --site-link-hover: #ffe9a8;
+  --site-input-bg: #46607c;
   --site-input-text: #ffffff;
-  --site-placeholder: #f0f6ff;
+  --site-placeholder: #dce9f5;
   --site-shadow: rgba(0, 0, 0, 0.24);
 }
 
@@ -211,7 +211,7 @@ input.searchbar,
   font-size: 24px;
   border: none;
   outline: none;
-  color: white;
+  color: var(--site-input-text, #ffffff);
   transition: 0.2s;
   margin: 0;
 }
@@ -219,7 +219,7 @@ input.searchbar,
 .form__input::placeholder,
 input.searchbar::placeholder,
 .site-input::placeholder {
-  color: #aaa;
+  color: var(--site-placeholder, #dce9f5);
   text-align: center;
 }
 
@@ -399,7 +399,7 @@ a:hover {
   border-radius: var(--site-radius-sm, 10px);
   background-color: color-mix(
     in srgb,
-    var(--site-surface-2, #5e7594) 40%,
+    var(--site-surface-2, #425e79) 40%,
     transparent
   );
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);

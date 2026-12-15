@@ -56,19 +56,19 @@ h6 {
 .progress-bar-container {
   width: 400px;
   height: 12px;
-  background: color-mix(in srgb, var(--site-surface, #7a8fab) 35%, transparent);
+  background: color-mix(in srgb, var(--site-surface, #46607c) 35%, transparent);
   border-radius: var(--site-radius-sm, 10px);
   overflow: hidden;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
   border: 1px solid
-    color-mix(in srgb, var(--site-surface, #7a8fab) 60%, transparent);
+    color-mix(in srgb, var(--site-surface, #46607c) 60%, transparent);
 }
 
 .progress-bar {
   height: 100%;
   background: linear-gradient(
     90deg,
-    var(--site-surface, #7a8fab) 0%,
+    var(--site-surface, #46607c) 0%,
     var(--site-accent, #6f829b) 50%,
     var(--site-muted, #8fa5c7) 100%
   );
@@ -431,7 +431,7 @@ h6 {
 }
 
 .searchbar::placeholder {
-  color: #aaa;
+  color: var(--site-placeholder, #dce9f5);
   text-align: center;
   opacity: 1;
 }
@@ -618,7 +618,7 @@ h6 {
 }
 
 .game-empty span {
-  color: var(--site-muted, #b5cae0);
+  color: var(--site-muted, #cedcf0);
   font-size: 0.94rem;
 }
 

@@ -12,7 +12,7 @@
 
 #sub {
   font-size: 17px;
-  color: var(--site-muted, #b5cae0);
+  color: var(--site-muted, #cedcf0);
   margin-bottom: 2px;
   font-family: "Roboto", serif;
   text-align: center;
@@ -28,13 +28,13 @@
   font-size: 24px;
   border: none;
   outline: none;
-  color: white;
+  color: var(--site-input-text, #ffffff);
   transition: 0.2s;
   margin: 0;
 }
 
 .form__input::placeholder {
-  color: #aaa;
+  color: var(--site-placeholder, #dce9f5);
   text-align: center;
 }
 
@@ -77,7 +77,7 @@
 }
 
 .infobtn {
-  background-color: var(--site-surface, #7a8fab);
+  background-color: var(--site-surface, #46607c);
   color: var(--site-text, white);
   border: none;
   padding: 10px 20px;
@@ -91,5 +91,5 @@
 
 .infobtn:hover {
   scale: 1.05;
-  color: var(--site-muted, #b5cae0);
+  color: var(--site-muted, #cedcf0);
 }

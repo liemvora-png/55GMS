@@ -3,23 +3,23 @@
 .profile {
   --p-surface: color-mix(
     in srgb,
-    var(--site-surface-2, #5e7594) 70%,
+    var(--site-surface-2, #425e79) 70%,
     rgba(0, 0, 0, 0.34)
   );
   --p-surface-hover: color-mix(
     in srgb,
-    var(--site-surface-2, #5e7594) 76%,
+    var(--site-surface-2, #425e79) 76%,
     rgba(0, 0, 0, 0.3)
   );
   --p-inset: color-mix(
     in srgb,
-    var(--site-surface-2, #5e7594) 58%,
+    var(--site-surface-2, #425e79) 58%,
     rgba(0, 0, 0, 0.42)
   );
   --p-border: color-mix(
     in srgb,
     var(--site-border, #353d49) 70%,
-    var(--site-muted, #b5cae0)
+    var(--site-muted, #cedcf0)
   );
   --p-border-strong: color-mix(
     in srgb,
@@ -29,7 +29,7 @@
   --p-text: var(--site-text, #ffffff);
   --p-muted: color-mix(
     in srgb,
-    var(--site-muted, #b5cae0) 65%,
+    var(--site-muted, #cedcf0) 65%,
     var(--site-text, #ffffff)
   );
   --p-on-text: #0a0a0a;
@@ -755,7 +755,7 @@
   padding: 12px 14px;
   border: 1px solid var(--p-border);
   border-radius: var(--p-radius);
-  background: color-mix(in srgb, var(--site-surface-2, #5e7594) 88%, #000);
+  background: color-mix(in srgb, var(--site-surface-2, #425e79) 88%, #000);
   color: var(--p-text);
   font-size: 0.875rem;
   line-height: 1.45;

@@ -3,7 +3,7 @@
 .auth {
   --a-surface: color-mix(
     in srgb,
-    var(--site-surface-2, #5e7594) 70%,
+    var(--site-surface-2, #425e79) 70%,
     rgba(0, 0, 0, 0.34)
   );
   --a-inset: color-mix(
@@ -14,7 +14,7 @@
   --a-border: color-mix(
     in srgb,
     var(--site-border, #353d49) 70%,
-    var(--site-muted, #b5cae0)
+    var(--site-muted, #cedcf0)
   );
   --a-control-border: var(--site-control-border, rgba(255, 255, 255, 0.24));
   --a-control-border-hover: var(
@@ -22,7 +22,7 @@
     rgba(255, 255, 255, 0.34)
   );
   --a-text: var(--site-text, #ffffff);
-  --a-muted: var(--site-muted, #b5cae0);
+  --a-muted: var(--site-muted, #cedcf0);
   --a-accent: var(--site-accent, #f5b942);
   --a-accent-hover: var(--site-accent-hover, #f8cd6b);
   --a-on-accent: var(--site-accent-text, #484c51);
