@@ -588,6 +588,8 @@ h6 {
     background: color-mix(in srgb, var(--site-button, #263b57) 70%, transparent);
     opacity: 0.78;
     pointer-events: auto;
+    width: 44px;
+    height: 44px;
   }
 }
 

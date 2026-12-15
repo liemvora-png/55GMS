@@ -97,6 +97,16 @@
   color: var(--site-muted, #cedcf0);
 }
 
+@media (pointer: coarse) {
+  .infobtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+}
+
 @media (max-width: 640px) {
   .form__input {
     font-size: 1.15rem;

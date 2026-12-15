@@ -185,7 +185,28 @@
 
 @media only screen and (max-width: 340px) {
   .navbar a:not(:first-child):not([href="/chat"]):not([href="/profile"]) {
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0;
+  }
+}
+
+/* Touch targets: 44px on coarse pointers (the WCAG 24px minimum is a floor,
+   not a design target). Desktop tab links only get the height bump above
+   860px, where they are inline-level links in the centered row. */
+@media (pointer: coarse) {
+  .navbar a[href="/chat"],
+  .navbar a[href="/profile"] {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 861px) {
+  .navbar
+    a:not(:first-child):not([href="/chat"]):not([href="/profile"]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    box-sizing: border-box;
   }
 }

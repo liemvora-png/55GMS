@@ -2158,3 +2158,21 @@ body.chat-page {
     transform: none;
   }
 }
+
+/* Touch targets: raise the shared control height and the fixed small
+   buttons to 44px on coarse pointers. */
+@media (pointer: coarse) {
+  :root {
+    --chat-control-h: 44px;
+  }
+
+  .btn-sm,
+  .chat-type-tabs .tab-btn {
+    min-height: 44px;
+  }
+
+  .send-btn {
+    width: 44px;
+    height: 44px;
+  }
+}

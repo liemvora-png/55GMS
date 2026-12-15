@@ -354,6 +354,14 @@ main {
   transform: scale(0.94);
 }
 
+@media (pointer: coarse) {
+  #gs,
+  .gs {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :where(button:not(:disabled)),
   #gs,

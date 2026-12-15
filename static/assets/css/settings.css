@@ -197,6 +197,12 @@ button:focus-visible,
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
+@media (pointer: coarse) {
+  .harry-potter {
+    min-height: 44px;
+  }
+}
+
 .harry-potter:hover {
   background: var(--site-accent-hover, #f8cd6b);
   border-color: var(--site-accent-hover, #f8cd6b);

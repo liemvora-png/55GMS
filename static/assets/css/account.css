@@ -942,3 +942,10 @@ a.save-name:hover {
     min-width: 0;
   }
 }
+
+@media (pointer: coarse) {
+  .acct-field input,
+  .saves-search input {
+    min-height: 44px;
+  }
+}
