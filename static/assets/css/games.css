@@ -332,26 +332,32 @@ h6 {
     0 0 8px rgba(0, 0, 0, 0.8);
 }
 
+/* Game names stay visible at rest as a caption pill on the thumbnail:
+   with hundreds of tiles, hover-only names made the catalogue a guessing
+   game on desktop. Hover/focus lifts the pill slightly. */
 .text {
   font-family: "Roboto", serif;
   font-weight: 500;
   position: absolute;
-  bottom: 0;
+  bottom: 8px;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, 0);
+  max-width: calc(100% - 16px);
+  padding: 4px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: white;
+  background: rgba(0, 0, 0, 0.72);
+  border-radius: 6px;
   font-size: 0.75rem;
-  opacity: 0;
-  transition:
-    opacity 0.35s ease,
-    transform 0.35s ease;
-  animation: slide-out 0.35s ease forwards;
+  opacity: 1;
+  transition: transform 0.2s ease;
 }
 
 .game:hover .text,
 .game:has(:focus-visible) .text {
-  opacity: 1;
-  animation: slide-in 0.35s ease forwards;
+  transform: translate(-50%, -2px);
 }
 
 .game-image-error img {
@@ -378,24 +384,6 @@ h6 {
   .text {
     transition: none;
     animation: none;
-  }
-}
-
-@keyframes slide-in {
-  from {
-    transform: translate(-50%, 0%);
-  }
-  to {
-    transform: translate(-50%, calc(-50% - 0.2vw));
-  }
-}
-
-@keyframes slide-out {
-  from {
-    transform: translate(-50%, calc(-50% - 0.2vw));
-  }
-  to {
-    transform: translate(-50%, 0%);
   }
 }
 
