@@ -1,7 +1,14 @@
 
-* {
-  padding: 0;
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
   margin: 0;
+  padding: 0;
 }
 
 body,
@@ -150,6 +157,7 @@ h6 {
 
   .searchbar:focus {
     scale: 1.05;
+    transform: scale(1.02);
   }
 }
 
@@ -176,6 +184,7 @@ h6 {
 
   .searchbar:focus {
     scale: 1.02;
+    transform: none;
   }
 }
 
@@ -390,67 +399,6 @@ h6 {
   }
 }
 
-@media screen and (max-width: 1000px) {
-  .searchbar {
-    width: min(88vw, 1080px);
-    padding: 20px 30px;
-  }
-
-  .searchbar:focus {
-    transform: scale(1.02);
-  }
-}
-
-@media screen and (max-width: 480px) {
-  .searchbar {
-    width: calc(100vw - 24px);
-    padding: 18px 22px;
-    font-size: 1.05rem;
-  }
-
-  .searchbar:focus {
-    transform: none;
-  }
-}
-
-.searchbar {
-  box-sizing: border-box;
-  padding: 1.2vw;
-  width: 50%;
-  border-radius: 5px;
-  background: var(--site-input-bg, #2a3a5b);
-  text-align: center;
-  font-family: "Roboto", serif;
-  font-size: 24px;
-  font-style: normal;
-  border: none;
-  outline: none;
-  color: white;
-  transition: 0.2s;
-  margin: 0 0 20px;
-  box-shadow: none;
-  transform: none;
-}
-
-.searchbar::placeholder {
-  color: var(--site-placeholder, #dce9f5);
-  text-align: center;
-  opacity: 1;
-}
-
-.searchbar:hover,
-.searchbar:focus {
-  background: var(--site-search-hover-bg, #3a4a7b);
-  border: none;
-  box-shadow: none;
-  transform: none;
-}
-
-.searchbar:focus-visible {
-  outline: 3px solid var(--site-accent, #f5b942);
-  outline-offset: 2px;
-}
-
 .game-search-row {
   display: flex;
   align-items: center;
@@ -474,6 +422,7 @@ h6 {
   padding: 0 20px;
   margin: 0;
   border-radius: 5px;
+  font-style: normal;
   transform: none;
   scale: 1;
 }
