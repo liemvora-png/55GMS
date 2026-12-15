@@ -85,7 +85,11 @@
 }
 
 .admin-option[aria-selected="true"] {
-  background: color-mix(in srgb, var(--p-text) 11%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--p-text) 11%,
+    var(--site-surface-2, #425e79)
+  );
 }
 
 .admin-option-name {

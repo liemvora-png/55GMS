@@ -68,7 +68,7 @@ body {
 }
 
 .form__input::placeholder {
-  color: #aaa;
+  color: var(--site-placeholder, #dce9f5);
   text-align: center;
 }
 

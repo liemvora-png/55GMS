@@ -19,14 +19,14 @@ body {
 .a404 {
   font-size: 100px;
   font-weight: bold;
-  color: #d3d2d2;
+  color: var(--site-text, #ffffff);
   margin-bottom: 0;
 }
 .subheading {
   font-size: 30px;
-  color: #d3d2d2;
+  color: var(--site-text, #ffffff);
 }
 
 .gs:hover {
-  color: #d3d2d2;
+  color: var(--site-text, #ffffff);
 }
