@@ -113,9 +113,9 @@
     0 12px 32px -8px var(--site-shadow);
 }
 
-/* The default 55GMS look: slate-blue brand surfaces, light own bubbles. */
-:root:not([data-theme]),
-:root[data-theme="legacy"] {
+/* Dark neutral look: softened secondary text and dark own bubbles. Light
+   uses the base token aliases above directly. */
+:root[data-theme="dark"] {
   --chat-line: color-mix(in srgb, var(--site-border) 42%, transparent);
   --chat-secondary-text: color-mix(
     in srgb,

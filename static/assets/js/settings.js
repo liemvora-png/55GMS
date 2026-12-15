@@ -2,23 +2,19 @@ var harryPotterElement;
 var pendingImportFile = null;
 
 var siteThemes = {
-  blue: "Blue",
-  legacy: "Legacy",
-  midnight: "Midnight",
-  forest: "Forest",
-  sunset: "Sunset",
-  contrast: "High Contrast",
   light: "Light",
+  dark: "Dark",
+  contrast: "High Contrast",
 };
 
 function getFallbackTheme() {
   return window.matchMedia("(prefers-color-scheme: light)").matches
     ? "light"
-    : "legacy";
+    : "dark";
 }
 
 function getSafeTheme(theme) {
-  if (theme === "classic") return "legacy";
+  if (theme === "classic") return "dark";
   return siteThemes[theme] ? theme : getFallbackTheme();
 }
 

@@ -104,7 +104,7 @@ window.LoaderUI = (() => {
         localStorage.getItem("siteTheme") ||
         (window.matchMedia("(prefers-color-scheme: light)").matches
           ? "light"
-          : "legacy");
+          : "dark");
     } catch {}
     overlay.innerHTML = `
       <div class="loader" hidden>

@@ -17,13 +17,11 @@ novelty.
 
 ## Brand
 
-The name is Reds Exploit Corner; the working palette is steel-blue with an
-amber accent, and that pairing is the identity on every page. Red itself is
-reserved for exactly one moment: the word "Reds" in the homepage title,
-colored from the per-theme `--site-brand` token (checked at 3:1 or better
-against each theme's background at display size). Do not spread red through
-the chrome; if a future redesign wants more of it, that is a deliberate
-brand change, recorded here first.
+The name is Reds Exploit Corner; the working palette is neutral (warm greys,
+near-black and white) with no chromatic brand color. The earlier steel-blue
+and amber system, and a short-lived red title accent, were both retired in
+the modernization pass: restraint is the identity now. Do not reintroduce a
+brand hue without recording that decision here first.
 
 ## Color and themes
 
@@ -31,28 +29,32 @@ brand change, recorded here first.
   Every surface derives from them. Page stylesheets alias (`--chat-*`,
   `--a-*`, `--p-*`, `--acct-*`) or consume the tokens directly; new hard-coded
   palette values in page CSS are drift. `var()` fallbacks, where a page needs
-  one, must carry the current token values (the Legacy palette).
-- **Themes:** `legacy` (default), `light`, `blue`, `midnight`, `forest`,
-  `sunset`, `contrast`. All are defined as `:root[data-theme="..."]` blocks in
-  `style.css`, each setting `color-scheme` (`light` for Light, `dark` for the
-  rest).
-- **Selection:** `localStorage.siteTheme` wins. With nothing stored, the
-  fallback is `light` when the OS prefers a light scheme, otherwise `legacy`
-  (`script.js`, mirrored in `settings.js` and `loader-ui.js`). The allowed
-  list exists in `script.js` and `settings.js` and in the Settings `<select>`;
-  change all three together.
+  one, must carry the current token values (the Light palette).
+- **Themes:** exactly three neutrals. `light` is the `:root` default in
+  `style.css` (no block needed: `[data-theme="light"]` resolves to the same
+  values), `dark` is a `:root[data-theme="dark"]` block, and `contrast` is
+  the high-contrast black/white variant. Each sets `color-scheme`. The older
+  chromatic themes (legacy, blue, midnight, forest, sunset) were removed;
+  stored values for them fall back per the selection rule below.
+- **Selection:** `localStorage.siteTheme` wins. With nothing stored (or an
+  unrecognized stored value), the fallback is `light` when the OS prefers a
+  light scheme, otherwise `dark` (`script.js`, mirrored in `settings.js` and
+  `loader-ui.js`). The allowed list exists in `script.js` and `settings.js`
+  and in the Settings `<select>`; change all three together.
 - **Mirrors:** surfaces that cannot load `style.css` repeat the palettes
   mapped onto their own roles: `browser.css` (per-theme shell variables) and
   `loader-ui.css` (`--loader-*`). Any palette change in `style.css` must be
   mirrored there in the same commit.
 - **Contrast contract:** every text role (text, muted, link, placeholder,
   accent-text) reaches at least 4.5:1 on every surface it can appear on, in
-  every theme; large text at least 3:1. The default Legacy palette was raised
-  to meet this (steel-blue `#3e5871` family, amber accent). Check new color
-  pairs numerically before shipping; do not eyeball them.
-- **Accent discipline:** amber `--site-accent` is the one accent (primary
-  buttons, focus ring, active states). It is not a background wash, a border
-  color for every card, or a glow. Links use the lighter `--site-link` steps.
+  every theme; large text at least 3:1. Both neutral palettes were computed
+  to meet this for every role pair. Check new color pairs numerically before
+  shipping; do not eyeball them.
+- **Accent discipline:** near-black on Light and near-white on Dark
+  (`--site-accent`) is the one accent (primary buttons, focus ring, active
+  states). It is not a background wash, a border color for every card, or a
+  glow. In-text links use the slate/grey `--site-link` steps and underline on
+  hover; button-like links are excluded from the underline.
 
 ## Typography
 

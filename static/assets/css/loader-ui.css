@@ -11,40 +11,19 @@
 /* Palettes mirror --site-bg, --site-text, --site-muted and --site-surface in
    /assets/css/style.css. */
 .loader-ui {
-  --loader-bg: #3e5871;
-  --loader-text: #ffffff;
-  --loader-muted: #cedcf0;
-  --loader-surface: #46607c;
+  --loader-bg: #f4f4f1;
+  --loader-text: #171716;
+  --loader-muted: #5c5c56;
+  --loader-surface: #ffffff;
   --loader-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --loader-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
-.loader-ui[data-theme="blue"] {
-  --loader-bg: #0b1220;
-  --loader-text: #e6edf7;
-  --loader-muted: #8fa0b8;
-  --loader-surface: #111d2f;
-}
-
-.loader-ui[data-theme="midnight"] {
-  --loader-bg: #121826;
-  --loader-text: #f5f7fb;
-  --loader-muted: #9eb6d8;
-  --loader-surface: #22304a;
-}
-
-.loader-ui[data-theme="forest"] {
-  --loader-bg: #233329;
-  --loader-text: #f4fbf4;
-  --loader-muted: #b7d9bd;
-  --loader-surface: #3e5f48;
-}
-
-.loader-ui[data-theme="sunset"] {
-  --loader-bg: #40284f;
-  --loader-text: #fff8f3;
-  --loader-muted: #ffd0c2;
-  --loader-surface: #74456f;
+.loader-ui[data-theme="dark"] {
+  --loader-bg: #131311;
+  --loader-text: #f4f4f0;
+  --loader-muted: #a9a9a1;
+  --loader-surface: #262622;
 }
 
 .loader-ui[data-theme="contrast"] {
@@ -52,13 +31,6 @@
   --loader-text: #ffffff;
   --loader-muted: #f5f5f5;
   --loader-surface: #1a1a1a;
-}
-
-.loader-ui[data-theme="light"] {
-  --loader-bg: #edf1f6;
-  --loader-text: #16242f;
-  --loader-muted: #3d556e;
-  --loader-surface: #ffffff;
 }
 
 /* The game page lays out underneath and can overflow before it settles: keep

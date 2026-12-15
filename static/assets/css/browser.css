@@ -2,21 +2,21 @@
 /* 55GMS browser shell — tabs on top, web content in the middle, dock at the bottom. */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #0a0a0a;
-  --chrome: #111111;
-  --surface: #1a1a1a;
-  --surface-hover: #202020;
-  --surface-active: #262626;
-  --border: #262626;
-  --border-strong: #363636;
-  --text: #ededed;
-  --text-2: #a1a1a1;
-  --text-3: #9a9a9a;
-  --accent: #3b82f6;
-  --warning: #f5a524;
-  --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border);
+  --bg: #ecece7;
+  --chrome: #f4f4f1;
+  --surface: #ffffff;
+  --surface-hover: #f0f0ea;
+  --surface-active: #ffffff;
+  --border: #d5d5ce;
+  --border-strong: #a9a9a0;
+  --text: #171716;
+  --text-2: #5c5c56;
+  --text-3: #60605a;
+  --accent: #171716;
+  --warning: #b45309;
+  --shadow-pop: 0 8px 30px rgba(23, 23, 22, 0.14), 0 0 0 1px var(--border);
 
   --tabstrip-h: 42px;
   --dock-h: 52px;
@@ -34,74 +34,20 @@
    data-theme on <html>). Each palette mirrors the matching --site-* theme
    in style.css, mapped onto the shell roles above, the same way
    loader-ui.css mirrors them for the loading screen. */
-:root[data-theme="legacy"] {
-  --bg: #3e5871;
-  --chrome: #31465e;
-  --surface: #425e79;
-  --surface-hover: #46607c;
-  --surface-active: #516e8c;
-  --border: #31465e;
-  --border-strong: #5a708c;
-  --text: #ffffff;
-  --text-2: #cedcf0;
-  --text-3: #c9dcec;
-  --accent: #f5b942;
-}
-
-:root[data-theme="blue"] {
-  --bg: #0b1220;
-  --chrome: #070d17;
-  --surface: #0f1a2b;
-  --surface-hover: #111d2f;
-  --surface-active: #16283f;
-  --border: #223452;
-  --border-strong: #2e4a6b;
-  --text: #e6edf7;
-  --text-2: #8fa0b8;
-  --text-3: #7e93ad;
-  --accent: #3b82f6;
-}
-
-:root[data-theme="midnight"] {
-  --bg: #121826;
-  --chrome: #101827;
-  --surface: #182235;
-  --surface-hover: #22304a;
-  --surface-active: #2a3b58;
-  --border: #33425f;
-  --border-strong: #425676;
-  --text: #f5f7fb;
-  --text-2: #9eb6d8;
-  --text-3: #87a5c9;
-  --accent: #7dd3fc;
-}
-
-:root[data-theme="forest"] {
-  --bg: #233329;
-  --chrome: #1d2f24;
-  --surface: #2c4634;
-  --surface-hover: #3e5f48;
-  --surface-active: #4a6e55;
-  --border: #16251c;
-  --border-strong: #2c4a37;
-  --text: #f4fbf4;
-  --text-2: #b7d9bd;
-  --text-3: #b5d8bc;
-  --accent: #e4b363;
-}
-
-:root[data-theme="sunset"] {
-  --bg: #40284f;
-  --chrome: #352040;
-  --surface: #5a3264;
-  --surface-hover: #74456f;
-  --surface-active: #83537e;
-  --border: #271932;
-  --border-strong: #4a2c52;
-  --text: #fff8f3;
-  --text-2: #ffd0c2;
-  --text-3: #f2c4b8;
-  --accent: #ffb86b;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1e1e1b;
+  --chrome: #131311;
+  --surface: #24241f;
+  --surface-hover: #2a2a26;
+  --surface-active: #30302a;
+  --border: #3a3a34;
+  --border-strong: #55554a;
+  --text: #f4f4f0;
+  --text-2: #a9a9a1;
+  --text-3: #9a9a92;
+  --accent: #f4f4f0;
+  --warning: #f5a524;
 }
 
 :root[data-theme="contrast"] {
@@ -115,23 +61,7 @@
   --text: #ffffff;
   --text-2: #f5f5f5;
   --text-3: #d9d9d9;
-  --accent: #ffff00;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #d8e1ec;
-  --chrome: #edf1f6;
-  --surface: #ffffff;
-  --surface-hover: #eef3f8;
-  --surface-active: #ffffff;
-  --border: #afc3d8;
-  --border-strong: #8fa8bf;
-  --text: #16242f;
-  --text-2: #3d556e;
-  --text-3: #47617c;
-  --accent: #855108;
-  --warning: #b45309;
+  --accent: #ffffff;
 }
 
 *,

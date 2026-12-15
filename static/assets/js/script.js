@@ -69,24 +69,16 @@ function script(text) {
 })();
 
 (function applySavedTheme() {
-  const allowedThemes = new Set([
-    "blue",
-    "legacy",
-    "midnight",
-    "forest",
-    "sunset",
-    "contrast",
-    "light",
-  ]);
+  const allowedThemes = new Set(["dark", "contrast", "light"]);
   const fallbackTheme = window.matchMedia(
     "(prefers-color-scheme: light)",
   ).matches
     ? "light"
-    : "legacy";
+    : "dark";
   const savedTheme = localStorage.getItem("siteTheme") || fallbackTheme;
   const theme =
     savedTheme === "classic"
-      ? "legacy"
+      ? "dark"
       : allowedThemes.has(savedTheme)
         ? savedTheme
         : fallbackTheme;
