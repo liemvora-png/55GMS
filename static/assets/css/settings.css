@@ -197,7 +197,6 @@ button:focus-visible,
 .harry-potter:hover {
   background: var(--site-accent-hover, #f8cd6b);
   border-color: var(--site-accent-hover, #f8cd6b);
-  transform: translateY(-1px) scale(1.05);
 }
 
 .harry-potter:active {

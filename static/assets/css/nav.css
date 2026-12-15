@@ -36,14 +36,12 @@
   text-transform: uppercase;
   transition:
     background-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+    color 0.2s ease;
 }
 
 .navbar a:not(:first-child):hover {
   color: var(--site-accent-text, #484c51);
   background: var(--site-accent-hover, #f8cd6b);
-  transform: scale(1.05);
 }
 
 .navbar a:first-child {
@@ -56,18 +54,15 @@
   font-size: 20px;
   font-weight: 700;
   text-overflow: ellipsis;
-  transform-origin: left center;
   transition:
     background-color 0.3s ease,
-    color 0.3s ease,
-    transform 0.3s ease;
+    color 0.3s ease;
   white-space: nowrap;
 }
 
 .navbar a:first-child:hover {
   color: var(--site-accent-text, #484c51);
   background: var(--site-accent-hover, #f8cd6b);
-  transform: translateX(10px) scale(1.1);
 }
 
 .navbar a:focus-visible {
@@ -83,10 +78,6 @@
       color 0.15s ease;
   }
 
-  .navbar a:first-child:hover,
-  .navbar a:not(:first-child):hover {
-    transform: none;
-  }
 }
 
 .navbar a[href="/chat"],

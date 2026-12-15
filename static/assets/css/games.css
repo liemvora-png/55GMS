@@ -155,10 +155,6 @@ h6 {
     padding: 20px 30px;
   }
 
-  .searchbar:focus {
-    scale: 1.05;
-    transform: scale(1.02);
-  }
 }
 
 @media screen and (max-width: 480px) {
@@ -182,10 +178,6 @@ h6 {
     font-size: 1.05rem;
   }
 
-  .searchbar:focus {
-    scale: 1.02;
-    transform: none;
-  }
 }
 
 .searchbar {
@@ -236,7 +228,6 @@ h6 {
     --site-search-border-color,
     var(--site-control-border-hover, rgba(255, 255, 255, 0.38))
   );
-  transform: scale(1.04);
   box-shadow: var(
     --site-search-glow-shadow,
     0 0 0 4px var(--site-control-ring, rgba(255, 255, 255, 0.22))

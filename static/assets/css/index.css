@@ -72,8 +72,8 @@
 }
 
 .shortcut:hover {
-  transform: scale(1.1);
-  transition: 0.2s;
+  filter: brightness(1.08);
+  transition: filter 0.2s ease;
 }
 
 .info {
@@ -97,7 +97,6 @@
 }
 
 .infobtn:hover {
-  scale: 1.05;
   color: var(--site-muted, #cedcf0);
 }
 
@@ -123,5 +122,12 @@
     gap: 8px;
     margin: 28px 0 20px;
     padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shortcut,
+  .infobtn {
+    transition: none;
   }
 }
