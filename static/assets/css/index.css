@@ -2,6 +2,10 @@
   padding: 0;
 }
 
+.brand-red {
+  color: var(--site-brand, #ff8a8a);
+}
+
 #titles {
   font-size: clamp(2.5rem, 1rem + 6vw, 4.5rem);
   color: var(--site-text, #ffffff);

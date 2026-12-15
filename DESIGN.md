@@ -15,6 +15,16 @@ scanability, predictable chrome, and small payloads outrank expression.
 Brand expression lives in the palette and the homepage title, not in layout
 novelty.
 
+## Brand
+
+The name is Reds Exploit Corner; the working palette is steel-blue with an
+amber accent, and that pairing is the identity on every page. Red itself is
+reserved for exactly one moment: the word "Reds" in the homepage title,
+colored from the per-theme `--site-brand` token (checked at 3:1 or better
+against each theme's background at display size). Do not spread red through
+the chrome; if a future redesign wants more of it, that is a deliberate
+brand change, recorded here first.
+
 ## Color and themes
 
 - **Source of truth:** the `--site-*` tokens in `static/assets/css/style.css`.

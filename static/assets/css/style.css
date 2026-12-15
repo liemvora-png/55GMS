@@ -15,6 +15,7 @@
   --site-accent: #f5b942;
   --site-accent-hover: #f8cd6b;
   --site-accent-text: #3a2e12;
+  --site-brand: #ff8a8a;
   --site-link: #ffd97a;
   --site-link-hover: #ffe9a8;
   --site-input-bg: #46607c;
@@ -67,6 +68,7 @@
   --site-accent: #3b82f6;
   --site-accent-hover: #60a5fa;
   --site-accent-text: #06111f;
+  --site-brand: #ff6b6b;
   --site-link: #60a5fa;
   --site-link-hover: #93c5fd;
   --site-input-bg: #101d31;
@@ -89,6 +91,7 @@
   --site-accent: #f5b942;
   --site-accent-hover: #f8cd6b;
   --site-accent-text: #3a2e12;
+  --site-brand: #ff8a8a;
   --site-link: #ffd97a;
   --site-link-hover: #ffe9a8;
   --site-input-bg: #46607c;
@@ -111,6 +114,7 @@
   --site-accent: #7dd3fc;
   --site-accent-hover: #38bdf8;
   --site-accent-text: #07111f;
+  --site-brand: #ff7070;
   --site-link: #fbbf24;
   --site-link-hover: #fde68a;
   --site-input-bg: #22304a;
@@ -132,6 +136,7 @@
   --site-accent: #e4b363;
   --site-accent-hover: #f1c979;
   --site-accent-text: #1f2d24;
+  --site-brand: #ff8a7a;
   --site-link: #f4d35e;
   --site-link-hover: #fff3a6;
   --site-input-bg: #3e5f48;
@@ -153,6 +158,7 @@
   --site-accent: #ffb86b;
   --site-accent-hover: #ff9f68;
   --site-accent-text: #2f2031;
+  --site-brand: #ff8a80;
   --site-link: #ffe066;
   --site-link-hover: #fff2ad;
   --site-input-bg: #74456f;
@@ -175,6 +181,7 @@
   --site-accent: #ffff00;
   --site-accent-hover: #00ffff;
   --site-accent-text: #000000;
+  --site-brand: #ff5555;
   --site-link: #00ffff;
   --site-link-hover: #ffff00;
   --site-input-bg: #000000;
@@ -197,6 +204,7 @@
   --site-accent: #f5b942;
   --site-accent-hover: #f8cd6b;
   --site-accent-text: #3a2e12;
+  --site-brand: #c81e1e;
   --site-link: #855108;
   --site-link-hover: #6e4305;
   --site-input-bg: #ffffff;
