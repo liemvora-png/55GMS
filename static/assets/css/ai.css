@@ -123,6 +123,11 @@ body {
   transition: 0.5s;
   background-color: #576980;
 }
+
+.typing-textarea textarea:focus-visible {
+  outline: 3px solid #f8f0e3;
+  outline-offset: 2px;
+}
 .typing-content span {
   width: 55px;
   height: 55px;

@@ -72,6 +72,11 @@
   transform: translateX(10px) scale(1.1);
 }
 
+.navbar a:focus-visible {
+  outline: 3px solid var(--site-accent, #f5b942);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .navbar a:first-child,
   .navbar a:not(:first-child) {

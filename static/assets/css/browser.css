@@ -821,10 +821,15 @@ button {
   color: var(--text-2);
 }
 
-.zkivham:hover:not(:disabled),
-.zkivham:focus-visible {
+.zkivham:hover:not(:disabled) {
   background: var(--surface-hover);
   outline: none;
+}
+
+.zkivham:focus-visible {
+  background: var(--surface-hover);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .zkivham:disabled {

@@ -224,7 +224,6 @@ h6 {
 }
 
 .searchbar:focus {
-  outline: none;
   background-color: var(--site-search-hover-bg, var(--site-input-bg, #101d31));
   border-color: var(
     --site-search-border-color,
@@ -236,6 +235,11 @@ h6 {
     0 0 0 4px var(--site-control-ring, rgba(255, 255, 255, 0.22))
   );
   cursor: text;
+}
+
+.searchbar:focus-visible {
+  outline: 3px solid var(--site-accent, #f5b942);
+  outline-offset: 2px;
 }
 
 .game {
@@ -444,6 +448,11 @@ h6 {
   transform: none;
 }
 
+.searchbar:focus-visible {
+  outline: 3px solid var(--site-accent, #f5b942);
+  outline-offset: 2px;
+}
+
 .game-search-row {
   display: flex;
   align-items: center;
@@ -499,12 +508,14 @@ h6 {
 
 .game-view-select:hover,
 .game-view-select:focus,
-.game-view-select:focus-visible,
 .game-view-select:active {
   border: none;
-  outline: none;
-  box-shadow: none;
   background-color: var(--site-input-bg, #2a3a5b);
+}
+
+.game-view-select:focus-visible {
+  outline: 3px solid var(--site-accent, #f5b942);
+  outline-offset: 2px;
 }
 
 .game-view-select option {
@@ -593,7 +604,8 @@ h6 {
 }
 
 .game-favorite:focus-visible {
-  outline: none;
+  outline: 3px solid var(--site-text, #ffffff);
+  outline-offset: 2px;
 }
 
 .game-empty {

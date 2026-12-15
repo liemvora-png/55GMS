@@ -178,6 +178,11 @@ button:focus-visible,
     0 0 0 5px var(--site-control-ring, rgba(255, 255, 255, 0.22));
 }
 
+.site-input-small:focus-visible {
+  outline: 3px solid var(--site-accent, #f5b942);
+  outline-offset: 2px;
+}
+
 .harry-potter {
   min-height: 42px;
   padding: 0 17px;

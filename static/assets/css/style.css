@@ -233,6 +233,19 @@ input.searchbar:focus,
   transition: 0.2s;
 }
 
+/* Visible keyboard focus, site-wide. Page stylesheets may refine their own
+   controls, but removing this without a replacement ring fails WCAG 2.4.7. */
+a[href]:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--site-accent, #f5b942);
+  outline-offset: 2px;
+}
+
 title {
   padding-top: 20%;
 }
