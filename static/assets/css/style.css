@@ -3,7 +3,6 @@
 :root {
   color-scheme: dark;
   --site-bg: #3e5871;
-  --site-grid-line: transparent;
   --site-text: #ffffff;
   --site-muted: #cedcf0;
   --site-surface: #46607c;
@@ -56,7 +55,6 @@
 :root[data-theme="blue"] {
   color-scheme: dark;
   --site-bg: #0b1220;
-  --site-grid-line: transparent; /* idk why you wanted grid it look bad like really bad */
   --site-text: #e6edf7;
   --site-muted: #8fa0b8;
   --site-surface: #111d2f;
@@ -79,7 +77,6 @@
 
 :root[data-theme="legacy"] {
   --site-bg: #3e5871;
-  --site-grid-line: transparent;
   --site-text: #ffffff;
   --site-muted: #cedcf0;
   --site-surface: #46607c;
@@ -102,7 +99,6 @@
 
 :root[data-theme="midnight"] {
   --site-bg: #121826;
-  --site-grid-line: transparent;
   --site-text: #f5f7fb;
   --site-muted: #9eb6d8;
   --site-surface: #22304a;
@@ -124,7 +120,6 @@
 
 :root[data-theme="forest"] {
   --site-bg: #233329;
-  --site-grid-line: transparent;
   --site-text: #f4fbf4;
   --site-muted: #b7d9bd;
   --site-surface: #3e5f48;
@@ -146,7 +141,6 @@
 
 :root[data-theme="sunset"] {
   --site-bg: #40284f;
-  --site-grid-line: transparent;
   --site-text: #fff8f3;
   --site-muted: #ffd0c2;
   --site-surface: #74456f;
@@ -169,7 +163,6 @@
 :root[data-theme="contrast"] {
   color-scheme: dark;
   --site-bg: #000000;
-  --site-grid-line: transparent;
   --site-text: #ffffff;
   --site-muted: #f5f5f5;
   --site-surface: #1a1a1a;
@@ -192,7 +185,6 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --site-bg: #edf1f6;
-  --site-grid-line: transparent;
   --site-text: #16242f;
   --site-muted: #3d556e;
   --site-surface: #ffffff;
@@ -218,14 +210,6 @@ body {
   margin: 0;
   padding: 0;
   background-color: var(--site-bg);
-  background-image:
-    linear-gradient(var(--site-grid-line, transparent) 1px, transparent 1px),
-    linear-gradient(
-      90deg,
-      var(--site-grid-line, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 36px 36px;
   color: var(--site-text);
 }
 

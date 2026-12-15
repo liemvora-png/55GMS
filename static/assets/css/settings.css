@@ -58,14 +58,6 @@
   display: block;
 }
 
-.settings-card-header i {
-  display: none;
-}
-
-.settings-card:hover .settings-card-header i {
-  transform: none;
-}
-
 .settings-card h2 {
   margin: 0;
   color: var(--site-text, #ffffff);
@@ -481,7 +473,6 @@ input:checked + .slider:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .settings-card,
-  .settings-card-header i,
   select,
   input,
   .harry-potter,
@@ -496,7 +487,6 @@ input:checked + .slider:hover {
   }
 
   .settings-card:hover,
-  .settings-card:hover .settings-card-header i,
   select:hover,
   input:hover,
   select:focus,
