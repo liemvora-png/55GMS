@@ -42,15 +42,15 @@
       <a href="/profile" aria-label="Profile"><i class="fa-solid fa-user"></i></a>
     </div>
   </nav>
-  <br />
-  <br />
-  <h1 style="text-align: center">Apps</h1>
 
   <main>
+    <h1 style="margin: 24px 0 8px">Apps</h1>
+    <link rel="stylesheet" href="/assets/css/games.css?v=16" />
     <script src="/assets/js/searchbar.v2.js?v=8"></script>
-    <input class="searchbar" onkeyup="search();" placeholder="Search through our 000 apps" type="text"
-      autocomplete="off" />
-    <link rel="stylesheet" href="/assets/css/games.css?v=9" />
+    <div class="game-search-row">
+      <input class="searchbar" onkeyup="search();" placeholder="Search through our 000 apps" type="text"
+        autocomplete="off" aria-label="Search apps" />
+    </div>
     <script src="/assets/js/apps.js?v=10"></script>
     <div class="site-ad"><div data-55gms-ad></div></div>
     <div id="game-container"></div>
