@@ -874,17 +874,13 @@ body.chat-page {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   color: var(--chat-secondary-text);
-  border: 1px solid var(--chat-control-border);
-  border-radius: var(--chat-radius-md);
 }
 
 .welcome-icon .icon {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
 }
 
 .welcome-content h2 {
@@ -1602,7 +1598,7 @@ body.chat-page {
   grid-auto-flow: column;
   gap: 2px;
   margin-bottom: 14px;
-  padding: 2px;
+  padding: 8px;
   background: var(--chat-hover-bg);
   border: 1px solid var(--chat-line);
   border-radius: var(--chat-radius-md);

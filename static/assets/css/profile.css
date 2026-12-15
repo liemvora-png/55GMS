@@ -34,6 +34,10 @@
   );
   --p-on-text: #0a0a0a;
   --p-danger: #ff6166;
+  /* Text-safe danger red. --p-danger stays saturated for dots/borders; text
+     on the mid-tone legacy surfaces needs this lighter step to reach 4.5:1
+     (and a dark red on the light theme, below). */
+  --p-danger-text: #ffd3d8;
   --p-success: #45d483;
   --p-warning: #f5a623;
   --p-radius: 12px;
@@ -52,6 +56,10 @@
   font-family: var(--p-font);
   color: var(--p-text);
   -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme="light"] .profile {
+  --p-danger-text: #a61b12;
 }
 
 :root[data-theme="contrast"] .profile {
@@ -181,7 +189,7 @@
   width: min(440px, calc(100% - 32px));
   max-height: min(560px, calc(100dvh - 32px));
   padding: 0;
-  border: 1px solid var(--p-border);
+  border: none;
   border-radius: var(--p-radius);
   background: var(--site-bg, #000000);
   color: var(--p-text);
@@ -676,13 +684,13 @@
 }
 
 .p-btn-danger {
-  color: var(--p-danger);
+  color: var(--p-danger-text);
 }
 
 .p-btn-danger:not(:disabled):hover {
   background: color-mix(in srgb, var(--p-danger) 14%, transparent);
   border-color: color-mix(in srgb, var(--p-danger) 55%, transparent);
-  color: var(--p-danger);
+  color: var(--p-danger-text);
 }
 
 :root[data-theme="contrast"] .p-btn-danger {
@@ -781,7 +789,7 @@
   color: var(--p-success);
 }
 .p-toast[data-type="error"] svg {
-  color: var(--p-danger);
+  color: var(--p-danger-text);
 }
 
 .p-toast[data-type="success"] svg path {

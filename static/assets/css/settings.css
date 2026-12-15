@@ -10,15 +10,6 @@
   margin-bottom: 28px;
 }
 
-.settings-kicker {
-  margin: 0 0 8px;
-  color: var(--site-muted, #cedcf0);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .settings-header h1 {
   margin: 0;
   color: var(--site-text, #ffffff);
@@ -26,7 +17,7 @@
   line-height: 0.95;
 }
 
-.settings-header p:not(.settings-kicker) {
+.settings-header p {
   margin: 12px 0 0;
   color: var(--site-muted, #cedcf0);
   font-size: 1rem;
@@ -457,7 +448,7 @@ input:checked + .slider:hover {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 10px;
+  padding: 2px 0 14px;
   border-bottom: 1px solid var(--site-border, #353d49);
 }
 
@@ -482,12 +473,11 @@ input:checked + .slider:hover {
 .settings-info-list a {
   color: var(--site-link, #f1a727);
   text-decoration: none;
-  transition: color 0.15s ease, text-shadow 0.15s ease;
+  transition: color 0.15s ease;
 }
 
 .settings-info-list a:hover {
   color: var(--site-link-hover, #f1d41d);
-  text-shadow: 0 0 14px color-mix(in srgb, var(--site-link-hover, #f1d41d) 28%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -544,16 +534,12 @@ input:checked + .slider:hover {
     margin-bottom: 18px;
   }
 
-  .settings-kicker {
-    font-size: 0.74rem;
-  }
-
   .settings-header h1 {
     font-size: 2.35rem;
     line-height: 1;
   }
 
-  .settings-header p:not(.settings-kicker) {
+  .settings-header p {
     margin-top: 9px;
     font-size: 1.02rem;
   }

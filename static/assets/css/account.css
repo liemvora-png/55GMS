@@ -471,7 +471,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0 16px;
   border-left: 1px solid var(--p-border);
 }
 
@@ -529,7 +529,7 @@
 }
 
 .acct-confirm .acct-field-error {
-  color: var(--p-danger);
+  color: var(--p-danger-text);
 }
 
 /* "Sign in again" in a card's footer. */
