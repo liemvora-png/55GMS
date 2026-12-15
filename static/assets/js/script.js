@@ -76,14 +76,20 @@ function script(text) {
     "forest",
     "sunset",
     "contrast",
+    "light",
   ]);
-  const savedTheme = localStorage.getItem("siteTheme") || "legacy";
+  const fallbackTheme = window.matchMedia(
+    "(prefers-color-scheme: light)",
+  ).matches
+    ? "light"
+    : "legacy";
+  const savedTheme = localStorage.getItem("siteTheme") || fallbackTheme;
   const theme =
     savedTheme === "classic"
       ? "legacy"
       : allowedThemes.has(savedTheme)
         ? savedTheme
-        : "legacy";
+        : fallbackTheme;
   document.documentElement.dataset.theme = theme;
 })();
 

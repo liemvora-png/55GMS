@@ -100,7 +100,11 @@ window.LoaderUI = (() => {
       overlay.removeAttribute(name);
     overlay.classList.add("loader-ui");
     try {
-      overlay.dataset.theme = localStorage.getItem("siteTheme") || "legacy";
+      overlay.dataset.theme =
+        localStorage.getItem("siteTheme") ||
+        (window.matchMedia("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "legacy");
     } catch {}
     overlay.innerHTML = `
       <div class="loader" hidden>

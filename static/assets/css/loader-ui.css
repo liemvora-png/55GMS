@@ -54,6 +54,13 @@
   --loader-surface: #1a1a1a;
 }
 
+.loader-ui[data-theme="light"] {
+  --loader-bg: #edf1f6;
+  --loader-text: #16242f;
+  --loader-muted: #3d556e;
+  --loader-surface: #ffffff;
+}
+
 /* The game page lays out underneath and can overflow before it settles: keep
    its scrollbars away for as long as the screen is up. */
 html:has(.loader-ui:not([hidden])),

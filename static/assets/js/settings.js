@@ -8,11 +8,18 @@ var siteThemes = {
   forest: "Forest",
   sunset: "Sunset",
   contrast: "High Contrast",
+  light: "Light",
 };
+
+function getFallbackTheme() {
+  return window.matchMedia("(prefers-color-scheme: light)").matches
+    ? "light"
+    : "legacy";
+}
 
 function getSafeTheme(theme) {
   if (theme === "classic") return "legacy";
-  return siteThemes[theme] ? theme : "legacy";
+  return siteThemes[theme] ? theme : getFallbackTheme();
 }
 
 function setSiteTheme(theme) {
@@ -22,7 +29,8 @@ function setSiteTheme(theme) {
 }
 
 (function applySavedTheme() {
-  var savedTheme = localStorage.getItem("siteTheme") || "legacy";
+  var savedTheme =
+    localStorage.getItem("siteTheme") || getFallbackTheme();
   document.documentElement.dataset.theme = getSafeTheme(savedTheme);
 })();
 
