@@ -202,8 +202,8 @@ body {
 input.searchbar,
 .site-input {
   box-sizing: border-box;
-  padding: 1.2vw;
-  width: 50%;
+  padding: 16px 20px;
+  width: var(--site-search-width, min(88vw, 912px));
   border-radius: 5px;
   background: var(--site-input-bg, #2a3a5b);
   text-align: center;

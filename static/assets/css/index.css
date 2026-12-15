@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
 
 #titles {
-  font-size: 72px;
+  font-size: clamp(2.5rem, 1rem + 6vw, 4.5rem);
   color: var(--site-text, #ffffff);
   font-weight: bold;
   margin-bottom: 5px;
@@ -44,23 +44,28 @@
 }
 
 .shortcut {
-  width: 170px;
-  height: 90px;
+  display: block;
+  width: min(170px, 44vw);
+  height: auto;
+  aspect-ratio: 170 / 90;
   border-radius: var(--site-radius-md, 14px);
-  margin-top: 10px;
   transition: 0.2s;
 }
 
 .quicklinks {
-  display: inline-block;
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
+  gap: 10px;
   margin-top: 30px;
+  padding: 0 12px;
   max-width: 1000px;
+  margin-inline: auto;
+  box-sizing: border-box;
 }
 
 .quicklink {
-  margin-right: 10px;
   cursor: pointer;
 }
 
@@ -92,4 +97,19 @@
 .infobtn:hover {
   scale: 1.05;
   color: var(--site-muted, #cedcf0);
+}
+
+@media (max-width: 640px) {
+  .form__input {
+    font-size: 1.15rem;
+  }
+
+  .info {
+    position: static;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 28px 0 20px;
+    padding: 0 12px;
+  }
 }
