@@ -291,9 +291,12 @@ function whenDomReady(callback) {
   }
 
   // The partner script runs only on the main pages (home, games, apps, media,
-  // settings, profile) and the game pages (/misc/play/). The game inside them
+  // profile) and the game pages (/misc/play/). The game inside them
   // (/misc/<game>/), the proxy pages (/b, /embed) and the rest of the site
-  // load this file too but don't get it.
+  // load this file too but don't get it. Settings (/s) is excluded on
+  // purpose: the partner banners are fixed-position units, and on a page
+  // that is almost nothing but controls they sat on top of the toggles.
+  // The in-flow .site-ad slots (55GMS Ads) still run there.
   const partnerPages = [
     "/",
     "/index",
@@ -304,8 +307,6 @@ function whenDomReady(callback) {
     "/-",
     "/m",
     "/media",
-    "/s",
-    "/settings",
     "/profile",
     "/account",
   ];

@@ -499,3 +499,18 @@ a:hover {
     display: block;
   }
 }
+
+/* Floating ad units from the ad scripts (.pp-banner-* from the partner
+   script, .bottom-addisplay from 55GMS Ads video) are fixed-position vendor
+   elements. They keep their desktop format, but below 900px they are hidden
+   so they cannot cover content corners on phones and small tablets; the
+   in-flow .site-ad slots already serve small-screen banners there. The
+   settings page never loads the partner script at all (script.js), so its
+   controls stay uncovered at every width. */
+@media (max-width: 900px) {
+  .pp-banner-partner,
+  .pp-banner-iframe,
+  .bottom-addisplay {
+    display: none !important;
+  }
+}
