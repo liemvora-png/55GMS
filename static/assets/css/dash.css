@@ -1,58 +1,113 @@
+/* Dashboard surfaces only; buttons (.gs) come from style.css. */
 
-#btnn {
-  font-family: "Roboto", serif;
-  cursor: pointer;
-  background-color: var(--site-accent, #f5b942);
-  border: none;
-  color: var(--site-accent-text, rgb(248, 244, 244));
-  padding: 15px 20px;
-  margin: 3px 6px 3px 6px;
+.dash-main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px;
   text-align: center;
-  text-decoration: none;
-  display: inline-block;
-  font-size: 16px;
-  border-radius: var(--site-radius-sm, 10px);
-  transition: all 0.1s ease;
-  transform: scale(1);
-}
-#btnn:hover {
-  transform: scale(1.1);
-}
-#btnn:active {
-  transform: scale(0.9);
 }
 
-.btnn {
+#title {
+  margin: 8px 0 20px;
+  font-size: clamp(1.5rem, 1rem + 2.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+.dash-actions .gs {
+  margin: 0;
+}
+
+.dash-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.dash-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 96px;
+  padding: 12px;
+  background: var(--site-surface, #ffffff);
+  border: 1px solid var(--site-border, #d5d5ce);
+  border-radius: var(--site-radius-md, 8px);
+  color: var(--site-text, #171716);
   font-family: "Roboto", serif;
-  cursor: pointer;
-  background-color: var(--site-accent, #f5b942);
-  border: none;
-  color: var(--site-accent-text, rgb(248, 244, 244));
-  padding: 15px 20px;
-  margin: 3px 6px 3px 6px;
-  text-align: center;
+  font-weight: 500;
+  font-size: 15px;
   text-decoration: none;
-  display: inline-block;
-  font-size: 16px;
-  border-radius: var(--site-radius-sm, 10px);
-  transition: all 0.1s ease;
-  transform: scale(1);
-}
-.btnn:hover {
-  transform: scale(1.1);
-}
-.btnn:active {
-  transform: scale(0.9);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
+.dash-tile i {
+  font-size: 24px;
+  color: var(--site-muted, #5c5c56);
+  transition: color 0.15s ease;
+}
+
+.dash-tile:hover {
+  color: var(--site-text, #171716);
+  background: var(--site-surface-2, #ecece7);
+  border-color: var(--site-control-border-hover, #8d8d84);
+}
+
+.dash-tile:hover i {
+  color: var(--site-text, #171716);
+}
+
+.dash-tile:active {
+  transform: scale(0.98);
+}
+
+@media (pointer: coarse) {
+  .dash-tile {
+    min-height: 104px;
+  }
+}
+
+/* Loading feedback for the MOTD/QOTD buttons (motd.js adds .pulse). */
 @keyframes pulse {
   0% {
     transform: scale(1);
   }
+
   100% {
-    transform: scale(1.1);
+    transform: scale(1.03);
   }
 }
+
 .pulse {
-  animation: pulse 0.5s infinite alternate; /* Change '1s' to adjust the speed of the pulse */
+  animation: pulse 0.5s infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-tile,
+  .dash-tile i {
+    transition: none;
+  }
+
+  .dash-tile:active {
+    transform: none;
+  }
+
+  .pulse {
+    animation: none;
+  }
 }
