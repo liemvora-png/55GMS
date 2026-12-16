@@ -87,28 +87,42 @@ async function searchMedia(searchQuery) {
 
 document.addEventListener("DOMContentLoaded", function () {
   let cooldown = false;
-  const searchbar = document.querySelector('input[tag="searchbar"]');
+  const searchbar = document.querySelector('.nav-search__input, input[tag="searchbar"]');
   const cooldownNotice = document.getElementById("cooldownNotice");
+  if (!searchbar) return;
 
-  searchbar.addEventListener("keypress", function (e) {
-    if (e.key === "Enter") {
-      if (cooldown) {
-        cooldownNotice.style.display = "block";
-        return;
-      }
+  searchbar.placeholder = "Search movies & TV";
+  searchbar.setAttribute("aria-label", "Search movies and TV");
 
-      const searchQuery = searchbar.value.trim();
-      if (searchQuery) {
-        searchMedia(searchQuery);
-        cooldownNotice.style.display = "none";
-        cooldown = true;
-        setTimeout(function () {
-          cooldown = false;
-          cooldownNotice.style.display = "none";
-        }, 2000);
-      }
+  function runMediaSearch() {
+    if (cooldown) {
+      if (cooldownNotice) cooldownNotice.style.display = "block";
+      return;
     }
-  });
+
+    const searchQuery = searchbar.value.trim();
+    if (searchQuery) {
+      searchMedia(searchQuery);
+      if (cooldownNotice) cooldownNotice.style.display = "none";
+      cooldown = true;
+      setTimeout(function () {
+        cooldown = false;
+        if (cooldownNotice) cooldownNotice.style.display = "none";
+      }, 2000);
+    }
+  }
+
+  const form = searchbar.closest("form");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      runMediaSearch();
+    });
+  } else {
+    searchbar.addEventListener("keypress", function (e) {
+      if (e.key === "Enter") runMediaSearch();
+    });
+  }
 });
 document.addEventListener("keydown", function (e) {
   if (
@@ -131,9 +145,13 @@ document.addEventListener("keydown", function (e) {
   )
     return;
 
-  let searchbar = document.querySelector('input[tag="searchbar"]');
+  let searchbar = document.querySelector('.nav-search__input, input[tag="searchbar"]');
+  if (!searchbar) return;
   
-  if (document.activeElement === searchbar && searchbar.selectionStart !== searchbar.selectionEnd) {
+  if (
+    document.activeElement === searchbar ||
+    (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName))
+  ) {
     return;
   }
   

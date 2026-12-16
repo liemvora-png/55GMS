@@ -29,6 +29,7 @@
   position: absolute;
   left: 22px;
   top: 50%;
+  z-index: 1;
   transform: translateY(-50%);
   color: var(--site-muted, #5c5c56);
   font-size: 18px;
@@ -42,19 +43,26 @@
   padding: 16px 28px 16px 52px;
   width: 100%;
   border-radius: var(--site-radius-pill, 999px);
-  background: var(--site-input-bg, #ffffff);
+  background-color: var(--site-glass-bg, var(--site-input-bg, #ffffff));
   text-align: left;
   font-size: 1.15rem;
   font-family: "Roboto", serif;
-  border: 1px solid var(--site-control-border, #b0b0a7);
+  border: 1px solid var(--site-glass-border, var(--site-control-border, #b0b0a7));
   outline: none;
   color: var(--site-input-text, #171716);
-  box-shadow: var(--site-control-shadow, 0 8px 20px rgba(23, 23, 22, 0.1));
+  box-shadow: var(--site-glass-shadow, var(--site-control-shadow, 0 8px 20px rgba(23, 23, 22, 0.1)));
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease,
     box-shadow 0.2s ease;
   margin: 0;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .searchbar .form__input {
+    backdrop-filter: var(--site-glass-blur, blur(14px) saturate(1.35));
+    -webkit-backdrop-filter: var(--site-glass-blur, blur(14px) saturate(1.35));
+  }
 }
 
 .searchbar .form__input::placeholder {
@@ -63,14 +71,16 @@
 }
 
 .searchbar .form__input:hover {
-  background: var(--site-search-hover-bg, #ffffff);
-  border-color: var(--site-control-border-hover, #8d8d84);
+  background-color: var(--site-glass-bg-hover, var(--site-search-hover-bg, #ffffff));
+  border-color: var(--site-glass-border-hover, var(--site-control-border-hover, #8d8d84));
 }
 
 .searchbar .form__input:focus {
-  background: var(--site-search-hover-bg, #ffffff);
-  border-color: var(--site-control-border-hover, #8d8d84);
-  box-shadow: var(--site-search-glow-shadow, 0 4px 12px rgba(23, 23, 22, 0.1));
+  background-color: var(--site-glass-bg-hover, var(--site-search-hover-bg, #ffffff));
+  border-color: var(--site-glass-border-hover, var(--site-control-border-hover, #8d8d84));
+  box-shadow:
+    var(--site-glass-shadow, var(--site-search-glow-shadow, 0 4px 12px rgba(23, 23, 22, 0.1))),
+    0 0 0 4px var(--site-control-ring, transparent);
 }
 
 .shortcut {

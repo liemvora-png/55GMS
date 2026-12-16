@@ -154,7 +154,7 @@ function protectAndEncode(html) {
 // a .navbar (browser, embed, misc games) are untouched. A page that marks
 // its own nav link aria-current="page" keeps that marker, moved onto the
 // canonical anchor for the same href.
-const NAV_HTML = `<nav><div class="navbar"><a id="nav-title" class="title" href="/">Reds Exploit Corner</a><a href="/g"><i class="fa-solid fa-gamepad">&nbsp;</i>Games</a><a href="/a"><i class="fa-solid fa-box-archive">&nbsp;</i>Apps</a><a href="/-"><i class="fa-solid fa-tv">&nbsp;</i>Media</a><a href="/s"><i class="fa-solid fa-gears">&nbsp;</i>Settings</a><a href="/chat" aria-label="Chat"><i class="fa-solid fa-comments">&nbsp;</i></a><a href="/profile" aria-label="Profile"><i class="fa-solid fa-user"></i></a></div></nav>`;
+const NAV_HTML = `<nav><div class="navbar"><a id="nav-title" class="title" href="/">Reds Exploit Corner</a><a href="/g"><i class="fa-solid fa-gamepad">&nbsp;</i>Games</a><a href="/a"><i class="fa-solid fa-box-archive">&nbsp;</i>Apps</a><a href="/-"><i class="fa-solid fa-tv">&nbsp;</i>Media</a><a href="/s"><i class="fa-solid fa-gears">&nbsp;</i>Settings</a><form class="nav-search" role="search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" class="nav-search__input" placeholder="Search or enter URL" autocomplete="off" aria-label="Search Google or enter a link" /></form><a href="/chat" aria-label="Chat"><i class="fa-solid fa-comments">&nbsp;</i></a><a href="/profile" aria-label="Profile"><i class="fa-solid fa-user"></i></a></div></nav>`;
 const NAV_RE = /<nav>\s*<div class="navbar">[\s\S]*?<\/div>\s*<\/nav>/;
 
 function canonicalNav(pageHtml) {

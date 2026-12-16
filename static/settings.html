@@ -21,17 +21,30 @@
   <title>Google</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-control" content="public">
-  <link rel="stylesheet" type="text/css" href="/assets/css/style.css?v=8" />
-  <link rel="stylesheet" href="/assets/css/nav.css?v=8" />
+  <link rel="stylesheet" type="text/css" href="/assets/css/style.css?v=11" />
+  <link rel="stylesheet" href="/assets/css/nav.css?v=11" />
   <script src="/assets/js/settings.js?v=11" defer></script>
-  <link rel="stylesheet" href="/assets/css/settings.css?v=12" />
+  <link rel="stylesheet" href="/assets/css/settings.css?v=15" />
   <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
   <script src="/assets/js/font.js" defer></script>
   <script src="/assets/js/easteregg.min.js" async></script>
-  <script src="/assets/js/script.js?v=29"></script>
+  <script src="/assets/js/script.js?v=31"></script>
 </head>
 
 <body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="liquid-glass">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.015" numOctaves="1" seed="2" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
   <nav>
     <div class="navbar">
       <a class="title" href="/">Reds Exploit Corner</a>
@@ -39,6 +52,7 @@
       <a href="/a"><i class="fa-solid fa-box-archive">&nbsp;</i>Apps</a>
       <a href="/-"><i class="fa-solid fa-tv">&nbsp;</i>Media</a>
       <a href="/s"><i class="fa-solid fa-gears">&nbsp;</i>Settings</a>
+      <form class="nav-search" role="search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" class="nav-search__input" placeholder="Search or enter URL" autocomplete="off" aria-label="Search Google or enter a link" /></form>
       <a href="/chat" aria-label="Chat"><i class="fa-solid fa-comments">&nbsp;</i></a>
       <a href="/profile" aria-label="Profile"><i class="fa-solid fa-user"></i></a>
     </div>

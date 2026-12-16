@@ -28,11 +28,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     apps.forEach((app, index) => fragment.appendChild(createAppCard(app, index)));
     gameContainer.appendChild(fragment);
 
-    const searchbar = document.querySelector(".searchbar");
+    const searchbar = document.querySelector(".nav-search__input, .searchbar");
     if (searchbar) {
+      searchbar.setAttribute("aria-label", "Search apps");
       searchbar.placeholder = window.matchMedia("(max-width: 600px)").matches
         ? "Search apps"
-        : `Click here to search through our ${apps.length} apps!`;
+        : `Search ${apps.length} apps`;
+      searchbar.addEventListener("input", search);
+      searchbar.addEventListener("search", search);
     }
   } catch (error) {
     gameContainer.textContent =

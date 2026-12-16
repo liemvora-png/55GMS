@@ -21,17 +21,17 @@
   <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
   <script src="/assets/js/font.js" defer></script>
   <meta name="google" content="notranslate" />
-  <link rel="stylesheet" type="text/css" href="/assets/css/style.css?v=8" />
-  <link rel="stylesheet" href="/assets/css/nav.css?v=8" />
+  <link rel="stylesheet" type="text/css" href="/assets/css/style.css?v=11" />
+  <link rel="stylesheet" href="/assets/css/nav.css?v=11" />
   <link rel="stylesheet" type="text/css" href="/misc/media/css/media.css?v=5" />
   <title>Google</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="author" content="Rednotsus" />
   <meta http-equiv="Cache-control" content="public">
-  <script src="/assets/js/script.js?v=29"></script>
+  <script src="/assets/js/script.js?v=31"></script>
 
   <script src="/misc/media/js/homepage.js?v=3"></script>
-  <script src="/misc/media/js/search.js?v=3"></script>
+  <script src="/misc/media/js/search.js?v=4"></script>
   <script src="/assets/js/easteregg.min.js" async></script>
 </head>
 
@@ -43,6 +43,7 @@
       <a href="/a"><i class="fa-solid fa-box-archive">&nbsp;</i>Apps</a>
       <a href="/-"><i class="fa-solid fa-tv">&nbsp;</i>Media</a>
       <a href="/s"><i class="fa-solid fa-gears">&nbsp;</i>Settings</a>
+      <form class="nav-search" role="search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" class="nav-search__input" placeholder="Search movies &amp; TV" autocomplete="off" aria-label="Search movies and TV" /></form>
       <a href="/chat" aria-label="Chat"><i class="fa-solid fa-comments">&nbsp;</i></a>
       <a href="/profile" aria-label="Profile"><i class="fa-solid fa-user"></i></a>
     </div>
@@ -52,7 +53,6 @@
 
   <main class="media-main">
     <h1 class="media-title">Movies/TV</h1>
-    <input tag="searchbar" placeholder="Enter a Movie/TV name" class="form__input" autocomplete="off" aria-label="Search movies and TV" />
     <p id="cooldownNotice" class="cooldown-notice" role="status" style="display: none;">Hold on! You're on cooldown.</p>
 
     <div id="bigDiv">

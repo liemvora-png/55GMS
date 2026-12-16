@@ -462,3 +462,34 @@ function formatTime(date) {
     hour12: true,
   });
 }
+
+document.addEventListener("submit", function (event) {
+  const form = event.target.closest(".nav-search");
+  if (!form) return;
+  event.preventDefault();
+  if (
+    ["/g", "/games.html", "/a", "/apps.html", "/-", "/media.html"].includes(
+      location.pathname,
+    )
+  ) {
+    return;
+  }
+  const input = form.querySelector(".nav-search__input");
+  const raw = input ? input.value.trim() : "";
+  if (!raw) return;
+
+  let url = raw;
+  const isIp =
+    /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(
+      url,
+    );
+  const isUrl =
+    /^http(s?):\/\//.test(url) || (url.includes(".") && url[0] !== " ");
+
+  if (!isUrl) url = "https://www.duckduckgo.com/?q=" + encodeURIComponent(url);
+  else if (isIp) url = "http://" + url;
+  else if (!/^https?:\/\//.test(url)) url = "https://" + url;
+
+  sessionStorage.setItem("encodedUrl", url);
+  location.href = "/b";
+});

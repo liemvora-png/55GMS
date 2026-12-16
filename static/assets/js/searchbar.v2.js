@@ -1,5 +1,7 @@
 function search() {
-  let searchbarVal = document.querySelector(".searchbar").value.toLowerCase();
+  const searchbar = document.querySelector(".nav-search__input, .searchbar");
+  if (!searchbar) return;
+  let searchbarVal = searchbar.value.toLowerCase();
   let gameNames = document.getElementsByClassName("game");
   let results = 0;
   for (let t = 0; t < gameNames.length; t++) {
@@ -29,6 +31,13 @@ document.addEventListener("keydown", function (e) {
   )
     return;
 
-  let searchbar = document.querySelector(".searchbar");
-  searchbar.focus();
+  if (
+    e.target &&
+    ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)
+  ) {
+    return;
+  }
+
+  let searchbar = document.querySelector(".nav-search__input, .searchbar");
+  if (searchbar) searchbar.focus();
 });

@@ -73,9 +73,13 @@ document.addEventListener("DOMContentLoaded", () => {
       activeGameView = event.target.value;
       applyGameFilters();
     });
-  document
-    .querySelector(".searchbar")
-    ?.addEventListener("input", scheduleGameFilters);
+  const searchbar = document.querySelector(".nav-search__input, .searchbar");
+  searchbar?.addEventListener("input", scheduleGameFilters);
+  searchbar?.addEventListener("search", scheduleGameFilters);
+  searchbar?.closest("form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applyGameFilters();
+  });
   window.addEventListener("storage", (event) => {
     if (event.key === FAVORITES_KEY || event.key === RECENT_KEY) {
       favoriteGameIds = new Set(readStoredIds(FAVORITES_KEY));
@@ -142,11 +146,12 @@ async function loadGames() {
     gameCards = cards;
     gameContainer.appendChild(fragment);
 
-    const searchbar = document.querySelector(".searchbar");
+    const searchbar = document.querySelector(".nav-search__input, .searchbar");
     if (searchbar) {
+      searchbar.setAttribute("aria-label", "Search games");
       searchbar.placeholder = window.matchMedia("(max-width: 600px)").matches
         ? "Search games"
-        : `Click here or type to search through our ${games.length} games!`;
+        : `Search ${games.length} games`;
     }
     applyGameFilters();
     animateFirstScreen(cards);
@@ -341,7 +346,10 @@ function applyGameFilters() {
   const gameContainer = document.getElementById("game-container");
   if (!gameContainer) return;
   const query =
-    document.querySelector(".searchbar")?.value.toLowerCase().trim() || "";
+    document
+      .querySelector(".nav-search__input, .searchbar")
+      ?.value.toLowerCase()
+      .trim() || "";
   const recentPositions = new Map(
     recentGameIds.map((id, index) => [id, index]),
   );

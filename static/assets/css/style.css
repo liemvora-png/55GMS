@@ -46,6 +46,15 @@
   --site-control-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--site-text) 10%, transparent),
     0 8px 20px var(--site-shadow);
+  --site-glass-bg: color-mix(in srgb, var(--site-surface) 72%, transparent);
+  --site-glass-bg-hover: color-mix(in srgb, var(--site-surface) 84%, transparent);
+  --site-glass-border: color-mix(in srgb, var(--site-text) 14%, var(--site-border));
+  --site-glass-border-hover: color-mix(in srgb, var(--site-text) 24%, var(--site-border));
+  --site-glass-blur: blur(14px) saturate(1.35) url(#liquid-glass);
+  --site-glass-shadow:
+    inset 0 1.5px 0 color-mix(in srgb, #ffffff 78%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--site-text) 8%, transparent),
+    0 8px 24px var(--site-shadow);
 }
 
 :root[data-theme="dark"] {
@@ -68,6 +77,15 @@
   --site-input-text: #f4f4f0;
   --site-placeholder: #9a9a92;
   --site-shadow: rgba(0, 0, 0, 0.45);
+  --site-glass-bg: color-mix(in srgb, var(--site-surface) 64%, transparent);
+  --site-glass-bg-hover: color-mix(in srgb, var(--site-surface) 76%, transparent);
+  --site-glass-border: color-mix(in srgb, #ffffff 14%, var(--site-border));
+  --site-glass-border-hover: color-mix(in srgb, #ffffff 24%, var(--site-border));
+  --site-glass-blur: blur(14px) saturate(1.25) url(#liquid-glass);
+  --site-glass-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, #000000 35%, transparent),
+    0 10px 28px var(--site-shadow);
 }
 
 :root[data-theme="contrast"] {
@@ -89,6 +107,21 @@
   --site-input-bg: #000000;
   --site-input-text: #ffffff;
   --site-placeholder: #ffffff;
+  --site-glass-bg: var(--site-surface-2);
+  --site-glass-bg-hover: var(--site-surface);
+  --site-glass-border: var(--site-border);
+  --site-glass-border-hover: var(--site-border);
+  --site-glass-blur: none;
+  --site-glass-shadow: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-theme="dark"] {
+    --site-glass-bg: var(--site-surface-2);
+    --site-glass-bg-hover: var(--site-surface);
+    --site-glass-blur: none;
+  }
 }
 
 body {
@@ -97,6 +130,19 @@ body {
   padding: 0;
   background-color: var(--site-bg);
   color: var(--site-text);
+}
+
+.site-glass {
+  background-color: var(--site-glass-bg);
+  border: 1px solid var(--site-glass-border);
+  box-shadow: var(--site-glass-shadow);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .site-glass {
+    backdrop-filter: var(--site-glass-blur);
+    -webkit-backdrop-filter: var(--site-glass-blur);
+  }
 }
 
 .form__input,

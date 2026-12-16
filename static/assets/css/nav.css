@@ -3,23 +3,33 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 66px;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 62px;
   margin: 15px 20px;
-  padding: 10px 128px;
+  padding: 8px 12px;
   overflow: hidden;
   color: var(--site-text, #fff);
-  background: var(--site-surface-2, #425e79);
-  border: 1px solid var(--site-border, #353d49);
-  border-radius: var(--site-radius-md, 14px);
-  box-shadow:
+  background-color: var(--site-glass-bg, var(--site-surface-2, #425e79));
+  border: 1px solid var(--site-glass-border, var(--site-border, #353d49));
+  border-radius: var(--site-radius-pill, 999px);
+  box-shadow: var(
+    --site-glass-shadow,
     0 1px 2px var(--site-shadow, rgba(0, 0, 0, 0.24)),
-    inset 0 1px 0 color-mix(in srgb, var(--site-text, #fff) 12%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--site-text, #fff) 12%, transparent)
+  );
   transition:
+    background-color 0.2s ease,
     border-color 0.2s ease,
     box-shadow 0.2s ease;
   z-index: 100;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .navbar {
+    backdrop-filter: var(--site-glass-blur, blur(14px) saturate(1.35));
+    -webkit-backdrop-filter: var(--site-glass-blur, blur(14px) saturate(1.35));
+  }
 }
 
 .navbar a {
@@ -29,10 +39,12 @@
 }
 
 .navbar a:not(:first-child) {
+  flex: 0 0 auto;
   padding: 10px 13px;
-  border-radius: var(--site-radius-sm, 10px);
+  border-radius: var(--site-radius-pill, 999px);
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
@@ -44,12 +56,12 @@
 }
 
 .navbar a:first-child {
-  position: absolute;
-  left: 10px;
-  max-width: min(24vw, 320px);
+  position: static;
+  flex: 0 1 auto;
+  max-width: min(22vw, 240px);
   padding: 10px 14px;
   overflow: hidden;
-  border-radius: var(--site-radius-sm, 10px);
+  border-radius: var(--site-radius-pill, 999px);
   font-size: 20px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -79,22 +91,71 @@
 
 }
 
+.nav-search {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 140px;
+  max-width: 340px;
+  margin: 0 0 0 auto;
+}
+
+.nav-search > i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  color: var(--site-muted, #5c5c56);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.nav-search__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 16px 0 38px;
+  border-radius: var(--site-radius-pill, 999px);
+  background-color: color-mix(in srgb, var(--site-surface, #ffffff) 48%, transparent);
+  border: 1px solid var(--site-glass-border, var(--site-border, #353d49));
+  color: var(--site-input-text, #171716);
+  font-family: "Roboto", serif;
+  font-size: 14px;
+  outline: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.nav-search__input::placeholder {
+  color: var(--site-placeholder, #6f6f68);
+}
+
+.nav-search__input:hover,
+.nav-search__input:focus {
+  background-color: var(--site-glass-bg-hover, var(--site-input-bg, #ffffff));
+  border-color: var(--site-glass-border-hover, var(--site-control-border-hover, #8d8d84));
+}
+
+.nav-search__input:focus-visible {
+  outline: 3px solid var(--site-accent, #171716);
+  outline-offset: 2px;
+}
+
+:root[data-theme="contrast"] .nav-search__input {
+  background-color: var(--site-input-bg);
+}
+
 .navbar a[href="/chat"],
 .navbar a[href="/profile"] {
-  position: absolute;
+  position: static;
+  flex: 0 0 42px;
   width: 42px;
   height: 42px;
   display: grid;
   padding: 0;
   place-items: center;
-}
-
-.navbar a[href="/chat"] {
-  right: 58px;
-}
-
-.navbar a[href="/profile"] {
-  right: 10px;
 }
 
 @media only screen and (max-width: 860px) {
@@ -105,6 +166,7 @@
     min-height: auto;
     margin: 10px 12px;
     padding: 8px;
+    border-radius: var(--site-radius-xl, 14px);
   }
 
   /* Row 1: title, with chat/profile pinned to the right */
@@ -124,10 +186,17 @@
 
   .navbar a[href="/chat"],
   .navbar a[href="/profile"] {
+    position: absolute;
     top: 8px;
     width: 42px;
     height: 42px;
     font-size: 17px;
+  }
+
+  .nav-search {
+    grid-column: 1 / -1;
+    max-width: none;
+    margin: 0;
   }
 
   .navbar a[href="/chat"] {
@@ -187,6 +256,10 @@
   .navbar a[href="/chat"],
   .navbar a[href="/profile"] {
     width: 44px;
+    height: 44px;
+  }
+
+  .nav-search__input {
     height: 44px;
   }
 }
