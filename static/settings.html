@@ -21,10 +21,10 @@
   <title>Google</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-control" content="public">
-  <link rel="stylesheet" type="text/css" href="/assets/css/style.css?v=11" />
-  <link rel="stylesheet" href="/assets/css/nav.css?v=11" />
+  <link rel="stylesheet" type="text/css" href="/assets/css/style.css?v=12" />
+  <link rel="stylesheet" href="/assets/css/nav.css?v=12" />
   <script src="/assets/js/settings.js?v=11" defer></script>
-  <link rel="stylesheet" href="/assets/css/settings.css?v=15" />
+  <link rel="stylesheet" href="/assets/css/settings.css?v=16" />
   <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
   <script src="/assets/js/font.js" defer></script>
   <script src="/assets/js/easteregg.min.js" async></script>
@@ -32,19 +32,6 @@
 </head>
 
 <body>
-  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <filter id="liquid-glass">
-        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.015" numOctaves="1" seed="2" result="noise" />
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-      <filter id="goo">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
-        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
-        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-      </filter>
-    </defs>
-  </svg>
   <nav>
     <div class="navbar">
       <a class="title" href="/">Reds Exploit Corner</a>
@@ -64,215 +51,247 @@
       <p>Adjust privacy, appearance, and saved browser data.</p>
     </header>
 
-    <section class="settings-grid" aria-label="Settings controls">
-      <article class="settings-card">
-        <div class="settings-card-header">
-          <div>
-            <h2>Theme</h2>
-            <p>Choose the site colors.</p>
-          </div>
+    <div class="settings-sections" aria-label="Settings controls">
+      <section class="settings-section" aria-labelledby="section-appearance">
+        <div class="settings-section-header">
+          <h2 id="section-appearance">Appearance</h2>
+          <p>Customize site colors, tab title, and icon.</p>
         </div>
-        <label for="siteTheme">Theme</label>
-        <select class="site-input-small" name="Site Theme" id="siteTheme" title="Site Theme">
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-          <option value="contrast">High Contrast</option>
-        </select>
-      </article>
+        <div class="settings-grid">
+          <article class="settings-card">
+            <div class="settings-card-header">
+              <div>
+                <h3>Theme</h3>
+                <p>Choose the site colors.</p>
+              </div>
+            </div>
+            <label for="siteTheme">Theme</label>
+            <select class="site-input-small" name="Site Theme" id="siteTheme" title="Site Theme">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="contrast">High Contrast</option>
+            </select>
+          </article>
 
-      <article class="settings-card settings-card-wide">
-        <div class="settings-card-header">
-          <div>
-            <h2>Tab appearance</h2>
-            <p>Change the tab title and icon.</p>
-          </div>
+          <article class="settings-card settings-card-wide">
+            <div class="settings-card-header">
+              <div>
+                <h3>Tab appearance</h3>
+                <p>Change the tab title and icon.</p>
+              </div>
+            </div>
+            <label for="harry-potter-presets">Preset</label>
+            <select class="site-input-small" name="Harry Potter Presets" id="harry-potter-presets" title="Presets">
+              <option value="bsite">BilliBilli</option>
+              <option value="calendar">Google Calendar</option>
+              <option value="canvas">Canvas</option>
+              <option value="deltamath">Deltamath</option>
+              <option value="ed">Edpuzzle</option>
+              <option value="classroom">Google Classroom</option>
+              <option value="drive">Google Drive</option>
+              <option value="gmail">Gmail</option>
+              <option value="itchio">Itch.io</option>
+              <option value="khan">Khan Academy</option>
+              <option value="meets">Google Meet</option>
+              <option value="search" selected>Google Search</option>
+              <option value="wikipedia">Wikipedia</option>
+              <option value="zoom">Zoom</option>
+            </select>
+            <div class="settings-two-column">
+              <div>
+                <label for="title">Custom title</label>
+                <input class="site-input-small" type="text" id="title" placeholder="Google" onkeyup="setTitle(this.value)"
+                  name="title">
+              </div>
+              <div>
+                <label for="icon">Custom icon URL</label>
+                <input class="site-input-small" type="text" id="icon" name="icon" placeholder="/img/favicon.ico"
+                  onkeyup="setFavicon(this.value.trim())">
+              </div>
+            </div>
+            <div class="settings-actions">
+              <button class="harry-potter" onclick="setHarryPotter();">Apply preset</button>
+              <button class="harry-potter harry-potter-secondary" onclick="resetTab();">Reset tab</button>
+            </div>
+          </article>
         </div>
-        <label for="harry-potter-presets">Preset</label>
-        <select class="site-input-small" name="Harry Potter Presets" id="harry-potter-presets" title="Presets">
-          <option value="bsite">BilliBilli</option>
-          <option value="calendar">Google Calendar</option>
-          <option value="canvas">Canvas</option>
-          <option value="deltamath">Deltamath</option>
-          <option value="ed">Edpuzzle</option>
-          <option value="classroom">Google Classroom</option>
-          <option value="drive">Google Drive</option>
-          <option value="gmail">Gmail</option>
-          <option value="itchio">Itch.io</option>
-          <option value="khan">Khan Academy</option>
-          <option value="meets">Google Meet</option>
-          <option value="search" selected>Google Search</option>
-          <option value="wikipedia">Wikipedia</option>
-          <option value="zoom">Zoom</option>
-        </select>
-        <div class="settings-two-column">
-          <div>
-            <label for="title">Custom title</label>
-            <input class="site-input-small" type="text" id="title" placeholder="Google" onkeyup="setTitle(this.value)"
-              name="title">
-          </div>
-          <div>
-            <label for="icon">Custom icon URL</label>
-            <input class="site-input-small" type="text" id="icon" name="icon" placeholder="/img/favicon.ico"
-              onkeyup="setFavicon(this.value.trim())">
-          </div>
-        </div>
-        <div class="settings-actions">
-          <button class="harry-potter" onclick="setHarryPotter();">Apply preset</button>
-          <button class="harry-potter harry-potter-secondary" onclick="resetTab();">Reset tab</button>
-        </div>
-      </article>
+      </section>
 
-      <article class="settings-card">
-        <div class="settings-card-header">
-          <div>
-            <h2>About:blank</h2>
-            <p>Open the site in a hidden tab.</p>
-          </div>
+      <section class="settings-section" aria-labelledby="section-privacy">
+        <div class="settings-section-header">
+          <h2 id="section-privacy">Privacy &amp; Safety</h2>
+          <p>Control tab cloaking, leave warnings, and quick exit shortcuts.</p>
         </div>
-        <div class="settings-toggle-row">
-          <span>Enable popup mode</span>
-          <label class="switch">
-            <input type="checkbox" id="toggle">
-            <span class="slider round"></span>
-          </label>
-        </div>
-        <button onclick="openHarryPotter()" class="harry-potter">Open popup</button>
-      </article>
+        <div class="settings-grid">
+          <article class="settings-card">
+            <div class="settings-card-header">
+              <div>
+                <h3>About:blank</h3>
+                <p>Open the site in a hidden tab.</p>
+              </div>
+            </div>
+            <div class="settings-toggle-row">
+              <span>Enable popup mode</span>
+              <label class="switch">
+                <input type="checkbox" id="toggle">
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <button onclick="openHarryPotter()" class="harry-potter">Open popup</button>
+          </article>
 
-      <article class="settings-card">
-        <div class="settings-card-header">
-          <div>
-            <h2>Leave warning</h2>
-            <p>Ask before the tab is closed or sent to another site.</p>
-          </div>
-        </div>
-        <div class="settings-toggle-row">
-          <span id="leaveGuardLabel">Ask before leaving</span>
-          <label class="switch">
-            <input type="checkbox" id="leaveGuard" aria-labelledby="leaveGuardLabel">
-            <span class="slider round"></span>
-          </label>
-        </div>
-      </article>
+          <article class="settings-card">
+            <div class="settings-card-header">
+              <div>
+                <h3>Leave warning</h3>
+                <p>Ask before the tab is closed or sent to another site.</p>
+              </div>
+            </div>
+            <div class="settings-toggle-row">
+              <span id="leaveGuardLabel">Ask before leaving</span>
+              <label class="switch">
+                <input type="checkbox" id="leaveGuard" aria-labelledby="leaveGuardLabel">
+                <span class="slider round"></span>
+              </label>
+            </div>
+          </article>
 
-      <article class="settings-card">
-        <div class="settings-card-header">
-          <div>
-            <h2>Panic key</h2>
-            <p>Set a quick exit key and destination.</p>
-          </div>
+          <article class="settings-card">
+            <div class="settings-card-header">
+              <div>
+                <h3>Panic key</h3>
+                <p>Set a quick exit key and destination.</p>
+              </div>
+            </div>
+            <div class="settings-toggle-row">
+              <span id="panicEnabledLabel">Enable panic key</span>
+              <label class="switch">
+                <input type="checkbox" id="panicEnabled" aria-labelledby="panicEnabledLabel">
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <label for="key">Key</label>
+            <input class="site-input-small" type="text" id="key" placeholder="`" onkeyup="setPanicKey()" name="key">
+            <label for="link">Exit URL</label>
+            <input class="site-input-small" type="text" id="link" name="link" placeholder="https://google.com/"
+              onkeyup="setPanicLink()">
+          </article>
         </div>
-        <div class="settings-toggle-row">
-          <span id="panicEnabledLabel">Enable panic key</span>
-          <label class="switch">
-            <input type="checkbox" id="panicEnabled" aria-labelledby="panicEnabledLabel">
-            <span class="slider round"></span>
-          </label>
-        </div>
-        <label for="key">Key</label>
-        <input class="site-input-small" type="text" id="key" placeholder="`" onkeyup="setPanicKey()" name="key">
-        <label for="link">Exit URL</label>
-        <input class="site-input-small" type="text" id="link" name="link" placeholder="https://google.com/"
-          onkeyup="setPanicLink()">
-      </article>
+      </section>
 
-      <article class="settings-card">
-        <div class="settings-card-header">
-          <div>
-            <h2>Connection server</h2>
-            <p>Connect the browser through your own server.</p>
-          </div>
+      <section class="settings-section" aria-labelledby="section-network">
+        <div class="settings-section-header">
+          <h2 id="section-network">Connection &amp; Data</h2>
+          <p>Manage your proxy server, saved browser data, and site info.</p>
         </div>
-        <label for="connectionServer">Server URL</label>
-        <input class="site-input-small" type="url" id="connectionServer" name="connectionServer" placeholder="Default (55GMS)"
-          spellcheck="false" autocomplete="off">
-        <p class="settings-field-note" id="connectionServerStatus" role="status"></p>
-        <div class="settings-actions">
-          <button class="harry-potter" type="button" onclick="saveConnectionServer();">Save</button>
-          <button class="harry-potter harry-potter-secondary" type="button" onclick="resetConnectionServer();">Use
-            default</button>
-        </div>
-      </article>
+        <div class="settings-grid">
+          <article class="settings-card">
+            <div class="settings-card-header">
+              <div>
+                <h3>Connection server</h3>
+                <p>Connect the browser through your own server.</p>
+              </div>
+            </div>
+            <label for="connectionServer">Server URL</label>
+            <input class="site-input-small" type="url" id="connectionServer" name="connectionServer" placeholder="Default (55GMS)"
+              spellcheck="false" autocomplete="off">
+            <p class="settings-field-note" id="connectionServerStatus" role="status"></p>
+            <div class="settings-actions">
+              <button class="harry-potter" type="button" onclick="saveConnectionServer();">Save</button>
+              <button class="harry-potter harry-potter-secondary" type="button" onclick="resetConnectionServer();">Use
+                default</button>
+            </div>
+          </article>
 
-      <article class="settings-card" id="adsCard">
-        <div class="settings-card-header">
-          <div>
-            <h2>Ads</h2>
-            <p id="adsCardHint">Choose which ads you see.</p>
-          </div>
-        </div>
-        <div class="settings-toggle-row">
-          <span>Show ads</span>
-          <label class="switch">
-            <input type="checkbox" id="adsEnabled">
-            <span class="slider round"></span>
-          </label>
-        </div>
-        <div class="settings-toggle-row">
-          <span>Partner banners</span>
-          <label class="switch">
-            <input type="checkbox" id="adsPartner" data-ad-source="partner">
-            <span class="slider round"></span>
-          </label>
-        </div>
-        <div class="settings-toggle-row">
-          <span>Google ads</span>
-          <label class="switch">
-            <input type="checkbox" id="adsAdsense" data-ad-source="adsense">
-            <span class="slider round"></span>
-          </label>
-        </div>
-        <div class="settings-toggle-row">
-          <span>55GMS banners</span>
-          <label class="switch">
-            <input type="checkbox" id="adsBanners" data-ad-source="banners">
-            <span class="slider round"></span>
-          </label>
-        </div>
-      </article>
+          <article class="settings-card settings-card-compact">
+            <div class="settings-card-header">
+              <div>
+                <h3>Save data</h3>
+                <p>Import or export browser settings.</p>
+              </div>
+            </div>
+            <input type="file" id="uploadSave" class="uploadBox uploadBox-hidden" accept=".gmsconfig">
+            <div class="settings-actions">
+              <button class="harry-potter" onclick="openSaveImportPicker();">Import data</button>
+              <button class="harry-potter harry-potter-secondary" onclick="saveSave();">Export data</button>
+            </div>
+          </article>
 
-      <article class="settings-card settings-card-compact">
-        <div class="settings-card-header">
-          <div>
-            <h2>Save data</h2>
-            <p>Import or export browser settings.</p>
-          </div>
+          <article class="settings-card">
+            <div class="settings-card-header">
+              <div>
+                <h3>Site info</h3>
+                <p>Version and support details.</p>
+              </div>
+            </div>
+            <dl class="settings-info-list">
+              <div>
+                <dt>Updated</dt>
+                <dd id="updated">Checking...</dd>
+              </div>
+              <div>
+                <dt>Version</dt>
+                <dd>3.1.0</dd>
+              </div>
+              <div>
+                <dt>Support</dt>
+                <dd><a href="https://discord.gg/vV7mkcPhMy">Discord</a></dd>
+              </div>
+              <div>
+                <dt>Privacy</dt>
+                <dd><a href="/privacy">Privacy Policy</a></dd>
+              </div>
+            </dl>
+          </article>
         </div>
-        <input type="file" id="uploadSave" class="uploadBox uploadBox-hidden" accept=".gmsconfig">
-        <div class="settings-actions">
-          <button class="harry-potter" onclick="openSaveImportPicker();">Import data</button>
-          <button class="harry-potter harry-potter-secondary" onclick="saveSave();">Export data</button>
-        </div>
-      </article>
+      </section>
 
-      <article class="settings-card">
-        <div class="settings-card-header">
-          <div>
-            <h2>Site info</h2>
-            <p>Version and support details.</p>
-          </div>
+      <section class="settings-section" aria-labelledby="section-premium">
+        <div class="settings-section-header">
+          <h2 id="section-premium">Premium Features</h2>
+          <p>Ad controls and supporter preferences.</p>
         </div>
-        <dl class="settings-info-list">
-          <div>
-            <dt>Updated</dt>
-            <dd id="updated">Checking...</dd>
-          </div>
-          <div>
-            <dt>Version</dt>
-            <dd>3.1.0</dd>
-          </div>
-          <div>
-            <dt>Support</dt>
-            <dd><a href="https://discord.gg/vV7mkcPhMy">Discord</a></dd>
-          </div>
-          <div>
-            <dt>Privacy</dt>
-            <dd><a href="/privacy">Privacy Policy</a></dd>
-          </div>
-        </dl>
-      </article>
-      <div class="site-ad site-ad--box"><div data-55gms-ad></div></div>
-    </section>
+        <div class="settings-grid">
+          <article class="settings-card" id="adsCard">
+            <div class="settings-card-header">
+              <div>
+                <h3>Ads</h3>
+                <p id="adsCardHint">Choose which ads you see.</p>
+              </div>
+            </div>
+            <div class="settings-toggle-row">
+              <span>Show ads</span>
+              <label class="switch">
+                <input type="checkbox" id="adsEnabled">
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <div class="settings-toggle-row">
+              <span>Partner banners</span>
+              <label class="switch">
+                <input type="checkbox" id="adsPartner" data-ad-source="partner">
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <div class="settings-toggle-row">
+              <span>Google ads</span>
+              <label class="switch">
+                <input type="checkbox" id="adsAdsense" data-ad-source="adsense">
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <div class="settings-toggle-row">
+              <span>55GMS banners</span>
+              <label class="switch">
+                <input type="checkbox" id="adsBanners" data-ad-source="banners">
+                <span class="slider round"></span>
+              </label>
+            </div>
+          </article>
+          <div class="site-ad site-ad--box"><div data-55gms-ad></div></div>
+        </div>
+      </section>
+    </div>
     <div class="site-ad"><div data-55gms-ad></div></div>
   </main>
 
