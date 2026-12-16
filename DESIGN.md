@@ -55,11 +55,9 @@ brand hue without recording that decision here first.
   states). It is not a background wash, a border color for every card, or a
   glow. In-text links use the slate/grey `--site-link` steps and underline on
   hover; button-like links are excluded from the underline.
-- **Liquid Glass chrome:** `--site-glass-*` tokens and `.site-glass` in
-  `style.css` apply neutral translucent glass (`backdrop-filter: blur(14px)` +
-  inset rim highlights, no gradients) to `.navbar` (pill-rounded), the
-  homepage search bubble, and settings switches. Glass disables automatically
-  in `contrast` theme and under `prefers-reduced-transparency: reduce`.
+- **Flat chrome:** no glass, refraction, or decorative borders. `.navbar`,
+  `.nav-search__input`, the homepage search bubble, and settings switches use
+  solid `--site-*` surfaces with the standard focus ring.
 
 ## Typography
 

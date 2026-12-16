@@ -10,26 +10,14 @@
   padding: 8px 12px;
   overflow: hidden;
   color: var(--site-text, #fff);
-  background-color: var(--site-glass-bg, var(--site-surface-2, #425e79));
-  border: 1px solid var(--site-glass-border, var(--site-border, #353d49));
-  border-radius: var(--site-radius-pill, 999px);
-  box-shadow: var(
-    --site-glass-shadow,
-    0 1px 2px var(--site-shadow, rgba(0, 0, 0, 0.24)),
-    inset 0 1px 0 color-mix(in srgb, var(--site-text, #fff) 12%, transparent)
-  );
+  background: var(--site-surface-2, #425e79);
+  border: none;
+  border-radius: var(--site-radius-md, 8px);
+  box-shadow: 0 1px 2px var(--site-shadow, rgba(0, 0, 0, 0.24));
   transition:
     background-color 0.2s ease,
-    border-color 0.2s ease,
     box-shadow 0.2s ease;
   z-index: 100;
-}
-
-@supports (backdrop-filter: blur(1px)) {
-  .navbar {
-    backdrop-filter: var(--site-glass-blur, blur(14px) saturate(1.35));
-    -webkit-backdrop-filter: var(--site-glass-blur, blur(14px) saturate(1.35));
-  }
 }
 
 .navbar a {
@@ -41,7 +29,7 @@
 .navbar a:not(:first-child) {
   flex: 0 0 auto;
   padding: 10px 13px;
-  border-radius: var(--site-radius-pill, 999px);
+  border-radius: var(--site-radius-sm, 6px);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -61,7 +49,7 @@
   max-width: min(22vw, 240px);
   padding: 10px 14px;
   overflow: hidden;
-  border-radius: var(--site-radius-pill, 999px);
+  border-radius: var(--site-radius-sm, 6px);
   font-size: 20px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -115,17 +103,14 @@
   width: 100%;
   height: 40px;
   padding: 0 16px 0 38px;
-  border-radius: var(--site-radius-pill, 999px);
-  background-color: color-mix(in srgb, var(--site-surface, #ffffff) 48%, transparent);
-  border: 1px solid var(--site-glass-border, var(--site-border, #353d49));
+  border-radius: var(--site-radius-sm, 6px);
+  background-color: var(--site-input-bg, #ffffff);
+  border: none;
   color: var(--site-input-text, #171716);
   font-family: "Roboto", serif;
   font-size: 14px;
   outline: none;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .nav-search__input::placeholder {
@@ -134,17 +119,12 @@
 
 .nav-search__input:hover,
 .nav-search__input:focus {
-  background-color: var(--site-glass-bg-hover, var(--site-input-bg, #ffffff));
-  border-color: var(--site-glass-border-hover, var(--site-control-border-hover, #8d8d84));
+  background-color: var(--site-search-hover-bg, #ffffff);
 }
 
 .nav-search__input:focus-visible {
   outline: 3px solid var(--site-accent, #171716);
   outline-offset: 2px;
-}
-
-:root[data-theme="contrast"] .nav-search__input {
-  background-color: var(--site-input-bg);
 }
 
 .navbar a[href="/chat"],
@@ -166,7 +146,6 @@
     min-height: auto;
     margin: 10px 12px;
     padding: 8px;
-    border-radius: var(--site-radius-xl, 14px);
   }
 
   /* Row 1: title, with chat/profile pinned to the right */
