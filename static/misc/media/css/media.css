@@ -210,6 +210,33 @@
   flex-wrap: nowrap;
 }
 
+/* Slow marquee rows: homepage.js duplicates the cards and sets
+   --marquee-period/--marquee-time on the track; only a transform runs. */
+.scroll-container.marquee {
+  justify-content: flex-start;
+}
+
+.scroll-container.marquee > div {
+  animation: marquee-scroll var(--marquee-time, 60s) linear infinite;
+  will-change: transform;
+}
+
+.scroll-container.marquee:hover > div,
+.scroll-container.marquee:focus-within > div {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  to {
+    transform: translateX(calc(-1 * var(--marquee-period, 0px)));
+  }
+}
+
+/* Reduced motion instead gives a normal drag/scroll row. */
+.scroll-container.manual-scroll {
+  overflow-x: auto;
+}
+
 .no-results,
 .error {
   color: var(--site-muted, #5c5c56);
@@ -322,5 +349,9 @@ main {
 
   .scroll-container {
     scroll-behavior: auto;
+  }
+
+  .scroll-container.marquee > div {
+    animation: none;
   }
 }

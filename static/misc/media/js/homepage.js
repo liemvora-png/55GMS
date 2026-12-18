@@ -249,51 +249,53 @@ document.addEventListener(
 
 document.addEventListener("DOMContentLoaded", function () {
   // Each row on its own: one that fails leaves the others alone.
-  for (const [id, show] of [
+  for (const [id, show, scroller] of [
     ["game-container", displayPopular],
-    ["movie-container", displayMovies],
-    ["tv-container", displayTV],
+    ["movie-container", displayMovies, "movie-scroll-container"],
+    ["tv-container", displayTV, "tv-scroll-container"],
   ]) {
-    show().catch((error) => {
-      console.error("Error loading movies:", error);
-      const row = document.getElementById(id);
-      if (row) row.textContent = "Couldn't load these. Reload to try again.";
-    });
+    show()
+      .then(() => {
+        if (scroller) startMarquee(document.getElementById(scroller));
+      })
+      .catch((error) => {
+        console.error("Error loading movies:", error);
+        const row = document.getElementById(id);
+        if (row) row.textContent = "Couldn't load these. Reload to try again.";
+      });
   }
-  startAutoScroll();
 });
 
-function startAutoScroll() {
-  const scrollContainers = document.querySelectorAll(".scroll-container");
+// Rows too wide for the page scroll slowly by themselves. The cards are
+// duplicated once and the track only gets a transform, so no layout runs
+// per frame. Hover or keyboard focus pauses the row; with reduced motion
+// it becomes an ordinary scrollable row instead.
+const MARQUEE_PX_PER_SECOND = 40;
 
-  scrollContainers.forEach((container) => {
-    let scrollInterval;
-
-    const startScrolling = () => {
-      scrollInterval = setInterval(() => {
-        if (
-          container.scrollLeft + container.clientWidth >=
-          container.scrollWidth
-        ) {
-          container.scrollTo({ left: 0, behavior: "smooth" });
-        } else {
-          container.scrollBy({
-            left: container.clientWidth,
-            behavior: "smooth",
-          });
-        }
-      }, 5000);
-    };
-
-    const stopScrolling = () => {
-      clearInterval(scrollInterval);
-    };
-
-    container.addEventListener("mouseenter", stopScrolling);
-    container.addEventListener("mouseleave", startScrolling);
-
-    startScrolling();
-  });
+function startMarquee(container) {
+  if (!container) return;
+  const track = container.firstElementChild;
+  if (!track || track.children.length === 0) return;
+  if (track.scrollWidth <= container.clientWidth) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    container.classList.add("manual-scroll");
+    return;
+  }
+  // One loop spans the width of the originals; the clones line up behind
+  // them, so ending at -period looks identical to the start.
+  const period = track.scrollWidth;
+  for (const card of [...track.children]) {
+    const clone = card.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    clone.querySelectorAll("a").forEach((a) => (a.tabIndex = -1));
+    track.appendChild(clone);
+  }
+  container.classList.add("marquee");
+  track.style.setProperty("--marquee-period", `${period}px`);
+  track.style.setProperty(
+    "--marquee-time",
+    `${period / MARQUEE_PX_PER_SECOND}s`
+  );
 }
 
 })();
