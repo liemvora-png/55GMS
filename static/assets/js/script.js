@@ -423,8 +423,32 @@ function gmsPageReady() {
     }
   }
   fillAdSlots();
+  startChatNotify();
 }
 whenDomReady(gmsPageReady);
+
+// Chat notifications, the unread count and online status (chat-notify.js), for
+// signed-in visitors on pages with the navbar's Chat link and on the proxy's
+// page: not game documents, nor a server with chat off, whose pages have no
+// such link. The file follows page swaps itself once loaded.
+function startChatNotify() {
+  if (startChatNotify.started || !localStorage.getItem("uuid")) return;
+  if (
+    location.pathname !== "/b" &&
+    !document.querySelector('.navbar a[href="/chat"]')
+  ) {
+    return;
+  }
+  startChatNotify.started = true;
+  setTimeout(() => {
+    const script = document.createElement("script");
+    script.src =
+      window.GMSSwap?.assetUrl?.("/assets/js/chat-notify.js?v=1") ||
+      "/assets/js/chat-notify.js?v=1";
+    script.async = true;
+    document.head.appendChild(script);
+  }, 1500);
+}
 
 // Per-game cloud saves: on site pages, a signed-in browser syncs saves that
 // were waiting (a closed tab, a lost connection) in the background, once the
@@ -543,34 +567,3 @@ function formatTime(date) {
     hour12: true,
   });
 }
-
-document.addEventListener("submit", function (event) {
-  const form = event.target.closest(".nav-search");
-  if (!form) return;
-  event.preventDefault();
-  if (
-    ["/g", "/games.html", "/a", "/apps.html", "/-", "/media.html"].includes(
-      location.pathname,
-    )
-  ) {
-    return;
-  }
-  const input = form.querySelector(".nav-search__input");
-  const raw = input ? input.value.trim() : "";
-  if (!raw) return;
-
-  let url = raw;
-  const isIp =
-    /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(
-      url,
-    );
-  const isUrl =
-    /^http(s?):\/\//.test(url) || (url.includes(".") && url[0] !== " ");
-
-  if (!isUrl) url = "https://www.duckduckgo.com/?q=" + encodeURIComponent(url);
-  else if (isIp) url = "http://" + url;
-  else if (!/^https?:\/\//.test(url)) url = "https://" + url;
-
-  sessionStorage.setItem("encodedUrl", url);
-  location.href = "/b";
-});

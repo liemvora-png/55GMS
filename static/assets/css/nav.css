@@ -1,21 +1,23 @@
-.navbar {
+﻿.navbar {
   position: relative;
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-  min-height: 62px;
+  justify-content: center;
+  gap: 4px;
+  min-height: 66px;
   margin: 15px 20px;
-  padding: 8px 12px;
+  padding: 10px 128px;
   overflow: hidden;
   color: var(--site-text, #fff);
-  background: var(--site-surface-2, #425e79);
-  border: none;
-  border-radius: var(--site-radius-md, 8px);
-  box-shadow: 0 1px 2px var(--site-shadow, rgba(0, 0, 0, 0.24));
+  background: var(--site-surface-2, #5e7594);
+  border: 1px solid var(--site-border, #353d49);
+  border-radius: var(--site-radius-md, 14px);
+  box-shadow:
+    0 10px 28px var(--site-shadow, rgba(0, 0, 0, 0.24)),
+    inset 0 1px 0 color-mix(in srgb, var(--site-text, #fff) 12%, transparent);
   transition:
-    background-color 0.2s ease,
+    border-color 0.2s ease,
     box-shadow 0.2s ease;
   z-index: 100;
 }
@@ -27,46 +29,45 @@
 }
 
 .navbar a:not(:first-child) {
-  flex: 0 0 auto;
   padding: 10px 13px;
-  border-radius: var(--site-radius-sm, 6px);
+  border-radius: var(--site-radius-sm, 10px);
   font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
+  font-weight: 700;
+  text-transform: uppercase;
   transition:
     background-color 0.2s ease,
-    color 0.2s ease;
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .navbar a:not(:first-child):hover {
   color: var(--site-accent-text, #484c51);
   background: var(--site-accent-hover, #f8cd6b);
+  transform: scale(1.05);
 }
 
 .navbar a:first-child {
-  position: static;
-  flex: 0 1 auto;
-  max-width: min(22vw, 240px);
+  position: absolute;
+  left: 10px;
+  max-width: min(24vw, 320px);
   padding: 10px 14px;
   overflow: hidden;
-  border-radius: var(--site-radius-sm, 6px);
+  border-radius: var(--site-radius-sm, 10px);
   font-size: 20px;
   font-weight: 700;
   text-overflow: ellipsis;
+  transform-origin: left center;
   transition:
     background-color 0.3s ease,
-    color 0.3s ease;
+    color 0.3s ease,
+    transform 0.3s ease;
   white-space: nowrap;
 }
 
 .navbar a:first-child:hover {
   color: var(--site-accent-text, #484c51);
   background: var(--site-accent-hover, #f8cd6b);
-}
-
-.navbar a:focus-visible {
-  outline: 3px solid var(--site-accent, #f5b942);
-  outline-offset: 2px;
+  transform: translateX(10px) scale(1.1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -77,65 +78,28 @@
       color 0.15s ease;
   }
 
-}
-
-.nav-search {
-  position: relative;
-  flex: 1 1 200px;
-  min-width: 140px;
-  max-width: 340px;
-  margin: 0 0 0 auto;
-}
-
-.nav-search > i {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  z-index: 1;
-  transform: translateY(-50%);
-  color: var(--site-muted, #5c5c56);
-  font-size: 14px;
-  pointer-events: none;
-}
-
-.nav-search__input {
-  box-sizing: border-box;
-  width: 100%;
-  height: 40px;
-  padding: 0 16px 0 38px;
-  border-radius: var(--site-radius-sm, 6px);
-  background-color: var(--site-input-bg, #ffffff);
-  border: none;
-  color: var(--site-input-text, #171716);
-  font-family: "Roboto", serif;
-  font-size: 14px;
-  outline: none;
-  transition: background-color 0.2s ease;
-}
-
-.nav-search__input::placeholder {
-  color: var(--site-placeholder, #6f6f68);
-}
-
-.nav-search__input:hover,
-.nav-search__input:focus {
-  background-color: var(--site-search-hover-bg, #ffffff);
-}
-
-.nav-search__input:focus-visible {
-  outline: 3px solid var(--site-accent, #171716);
-  outline-offset: 2px;
+  .navbar a:first-child:hover,
+  .navbar a:not(:first-child):hover {
+    transform: none;
+  }
 }
 
 .navbar a[href="/chat"],
 .navbar a[href="/profile"] {
-  position: static;
-  flex: 0 0 42px;
+  position: absolute;
   width: 42px;
   height: 42px;
   display: grid;
   padding: 0;
   place-items: center;
+}
+
+.navbar a[href="/chat"] {
+  right: 58px;
+}
+
+.navbar a[href="/profile"] {
+  right: 10px;
 }
 
 @media only screen and (max-width: 860px) {
@@ -170,17 +134,10 @@
 
   .navbar a[href="/chat"],
   .navbar a[href="/profile"] {
-    position: absolute;
     top: 8px;
     width: 42px;
     height: 42px;
     font-size: 17px;
-  }
-
-  .nav-search {
-    grid-column: 1 / -1;
-    max-width: none;
-    margin: 0;
   }
 
   .navbar a[href="/chat"] {
@@ -228,32 +185,7 @@
 
 @media only screen and (max-width: 340px) {
   .navbar a:not(:first-child):not([href="/chat"]):not([href="/profile"]) {
-    font-size: 11px;
+    font-size: 10px;
     letter-spacing: 0;
-  }
-}
-
-/* Touch targets: 44px on coarse pointers (the WCAG 24px minimum is a floor,
-   not a design target). Desktop tab links only get the height bump above
-   860px, where they are inline-level links in the centered row. */
-@media (pointer: coarse) {
-  .navbar a[href="/chat"],
-  .navbar a[href="/profile"] {
-    width: 44px;
-    height: 44px;
-  }
-
-  .nav-search__input {
-    height: 44px;
-  }
-}
-
-@media (pointer: coarse) and (min-width: 861px) {
-  .navbar
-    a:not(:first-child):not([href="/chat"]):not([href="/profile"]) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    box-sizing: border-box;
   }
 }
