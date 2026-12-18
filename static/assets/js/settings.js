@@ -5,6 +5,12 @@ var siteThemes = {
   light: "Light",
   dark: "Dark",
   contrast: "High Contrast",
+  amoled: "AMOLED",
+  crimson: "Crimson",
+  amethyst: "Amethyst",
+  ocean: "Ocean",
+  gold: "Gold",
+  rose: "Rose",
 };
 
 function getFallbackTheme() {

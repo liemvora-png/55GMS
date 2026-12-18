@@ -105,10 +105,23 @@
     "url": "https://www.hulu.com/",
     "image": "assets/apps/hulu.png"
   },
+
+  {
+    "name": "Instagram",
+    "url": "https://www.instagram.com/",
+    "image": "/assets/apps/instagram.png"
+  },
+
   {
     "name": "Mathway",
     "url": "https://www.mathway.com/Algebra",
     "image": "assets/apps/mathway.webp"
+  },
+  {
+    "name": "Music",
+    "url": "/music",
+    "image": "https://cdn.jsdelivr.net/gh/55gms/assets@7da03b2474176ef6ee4090fb0fafc1bc373579b2/misc/musicplayer/assets/256.png",
+    "direct": true
   },
   {
     "name": "Netflix",

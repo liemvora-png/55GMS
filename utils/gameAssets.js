@@ -1,7 +1,6 @@
 import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { getStaticCacheControl } from "./httpPerformance.js";
 
 // Game files live in the 55gms/assets repo, whose misc/ mirrors static/misc/.
@@ -10,7 +9,7 @@ import { getStaticCacheControl } from "./httpPerformance.js";
 // `location`). A file that is no longer on disk here is fetched from the mirror
 // and passed through, so those requests keep working from the same origin.
 const DEFAULT_BASE =
-  "https://cdn.jsdelivr.net/gh/55gms/assets@4bcefd9ea69f3b41c0225747f3ef5394ef5439b4/misc/";
+  "https://cdn.jsdelivr.net/gh/55gms/assets@85081fc3e7b3466d167fa958b42dd7e1b160f8b8/misc/";
 
 // Pages are always served from disk: jsDelivr serves HTML as plain text.
 const PAGE = /\.html?$/i;
@@ -26,7 +25,7 @@ const UPSTREAM_TIMEOUT = 15_000;
 const MISS_TTL = 5 * 60 * 1000;
 const MISS_LIMIT = 5000;
 
-export function mountGameAssetFallback(app, staticRoot) {
+export function createGameAssetFallback(staticRoot) {
   const base = process.env.GAME_ASSETS_BASE || DEFAULT_BASE;
   let folders;
   try {
@@ -44,7 +43,7 @@ export function mountGameAssetFallback(app, staticRoot) {
     );
   } catch {
     // A checkout without static/misc has no games to fall back for.
-    return;
+    return () => false;
   }
 
   // Paths the mirror does not have either, so scanners do not turn into a
@@ -62,10 +61,11 @@ export function mountGameAssetFallback(app, staticRoot) {
     misses.set(key, Date.now());
   };
 
-  app.use("/misc", async (req, res, next) => {
-    if (req.method !== "GET" && req.method !== "HEAD") return next();
-    const file = req.path.slice(1);
-    if (!path.extname(file) || PAGE.test(file)) return next();
+  return async (req, res) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return false;
+    if (!/^\/misc\//i.test(req.url)) return false;
+    const file = req.url.slice("/misc/".length).split("?", 1)[0];
+    if (!path.extname(file) || PAGE.test(file)) return false;
 
     let folder;
     let target;
@@ -73,15 +73,15 @@ export function mountGameAssetFallback(app, staticRoot) {
       folder = decodeURIComponent(file.split("/")[0]);
       target = new URL(file, base);
     } catch {
-      return next();
+      return false;
     }
     // The URL parser resolves `..`, so check the result is still in the mirror.
-    if (!folders.has(folder) || !target.href.startsWith(base)) return next();
-    if (missed(target.pathname)) return next();
+    if (!folders.has(folder) || !target.href.startsWith(base)) return false;
+    if (missed(target.pathname)) return false;
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT);
-    res.on("close", () => controller.abort());
+    res.raw.once("close", () => controller.abort());
 
     let upstream;
     try {
@@ -96,7 +96,7 @@ export function mountGameAssetFallback(app, staticRoot) {
       });
     } catch {
       clearTimeout(timer);
-      return res.headersSent ? undefined : next();
+      return false;
     }
     clearTimeout(timer);
 
@@ -106,21 +106,16 @@ export function mountGameAssetFallback(app, staticRoot) {
       if (upstream.status === 404 || upstream.status === 403) {
         remember(target.pathname);
       }
-      return next();
+      return false;
     }
 
     res.status(upstream.status);
     for (const name of PASS_HEADERS) {
       const value = upstream.headers.get(name);
-      if (value) res.setHeader(name, value);
+      if (value) res.header(name, value);
     }
-    res.setHeader("Cache-Control", getStaticCacheControl(file));
-    if (req.method === "HEAD" || !upstream.body) return res.end();
-
-    try {
-      await pipeline(Readable.fromWeb(upstream.body), res);
-    } catch {
-      res.destroy();
-    }
-  });
+    res.header("Cache-Control", getStaticCacheControl(file));
+    res.send(upstream.body ? Readable.fromWeb(upstream.body) : undefined);
+    return true;
+  };
 }

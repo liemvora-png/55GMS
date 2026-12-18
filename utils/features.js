@@ -43,6 +43,14 @@ function withAccountsAndChat(features) {
     Boolean(process.env.ADMIN_TOKEN_SECRET && process.env.MP_SHARED_SECRET);
   // digdig.io's gold and skins on 55GMS accounts: the same needs as 1v1.lol.
   features.digdig = features.onev1;
+  // The Music page (docs/music.md): its library lives in the local database
+  // and its API is for signed-in accounts (the session cookie), so it needs
+  // both. Without them /music sends visitors home.
+  features.music =
+    features.accounts &&
+    features.database &&
+    process.env.ACCOUNT_BACKEND === "postgres" &&
+    Boolean(process.env.ADMIN_TOKEN_SECRET);
   return features;
 }
 
@@ -94,6 +102,7 @@ const ACCOUNT_PAGES = [
 ];
 const CHAT_PAGES = ["/c", "/chat"];
 const BILLING_PAGES = ["/premium"];
+const MUSIC_PAGES = ["/music"];
 
 // Sends visitors home from the pages of a feature that is turned off.
 export function disabledPageRedirect(features) {
@@ -101,16 +110,22 @@ export function disabledPageRedirect(features) {
     ...(features.accounts ? [] : ACCOUNT_PAGES),
     ...(features.chat ? [] : CHAT_PAGES),
     ...(features.billing ? [] : BILLING_PAGES),
+    ...(features.music ? [] : MUSIC_PAGES),
   ];
 
   return (req, res, next) => {
-    const page = req.path.replace(/\.html$/, "").replace(/(.)\/+$/, "$1");
+    if (req.method !== "GET") return next();
+    const page = req.url
+      .split("?", 1)[0]
+      .toLowerCase()
+      .replace(/\.html$/, "")
+      .replace(/(.)\/+$/, "$1");
     const off = disabled.some(
       (prefix) => page === prefix || page.startsWith(prefix + "/"),
     );
-    if (off && req.method === "GET") {
+    if (off) {
       // Not cached, so the page comes back once its feature is turned on.
-      res.setHeader("Cache-Control", "no-store");
+      res.header("Cache-Control", "no-store");
       return res.redirect("/");
     }
     next();

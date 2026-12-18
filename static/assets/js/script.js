@@ -19,16 +19,22 @@ function script(text) {
 (function freshApiRequests() {
   const nativeFetch = window.fetch;
   if (typeof nativeFetch !== "function") return;
-  // The same for every visitor, so caching them is fine.
-  const shared = /^\/api\/(music|autocomplete)(\/|$)/;
+  // The same for every visitor, so caching them is fine: the player's
+  // metadata and covers, and the media pages' TMDB pass-through (url=).
+  const shared =
+    /^\/api\/(?:autocomplete(?:\/|$)|music\/(?:url=|(?:search|chart|tracks|albums|artists|recommendations|lyrics|artwork|cover|explore|playlists)(?:\/|$)))/;
+  const bunny = /\.b-cdn\.net\.?$/i.test(location.hostname);
+  const nonce = crypto.getRandomValues(new Uint32Array(2)).join("-");
   let count = 0;
 
   window.fetch = function (input, init) {
     let ours = false;
+    let bunnyMusic = false;
     try {
       const method = String((init && init.method) || "GET").toUpperCase();
       if (typeof input === "string" || input instanceof URL) {
         const url = new URL(input, location.href);
+        bunnyMusic = bunny && url.pathname.startsWith("/api/music/");
         ours =
           url.origin === location.origin && url.pathname.startsWith("/api/");
         if (
@@ -36,20 +42,32 @@ function script(text) {
           (method === "GET" || method === "HEAD") &&
           !shared.test(url.pathname)
         ) {
-          url.searchParams.set(
-            "_",
-            Date.now().toString(36) + (count++).toString(36),
-          );
+          url.searchParams.set("_", nonce + "-" + count++);
           // Absolute: a page with a <base> elsewhere (the game pages under
           // /misc/) would resolve a bare path against that instead.
           input = url.href;
           init = Object.assign({}, init, { cache: "no-store" });
         }
         const session = ours && localStorage.getItem("gms-session");
-        if (session) {
+        let audioOptIn = false;
+        if (
+          ours &&
+          method === "POST" &&
+          url.pathname === "/api/_ads/v/session" &&
+          typeof init?.body === "string" &&
+          hasPremium() &&
+          adChoices().audio
+        ) {
+          try {
+            audioOptIn = JSON.parse(init.body)?.format === "audio";
+          } catch {}
+        }
+        if (session || audioOptIn || (ours && bunnyMusic)) {
           const headers = new Headers((init && init.headers) || undefined);
-          if (!headers.has("X-GMS-Session"))
+          if (bunnyMusic) headers.set("X-GMS-Bunny", "1");
+          if (session && !headers.has("X-GMS-Session"))
             headers.set("X-GMS-Session", session);
+          if (audioOptIn) headers.set("X-GMS-Audio-Ads", "1");
           init = Object.assign({}, init, { headers });
         }
       }
@@ -57,7 +75,7 @@ function script(text) {
       // Anything unexpected goes through untouched.
     }
     const request = nativeFetch.call(window, input, init);
-    if (!ours) return request;
+    if (!ours || bunnyMusic) return request;
     return request.then((response) => {
       try {
         const renewed = response.headers.get("X-GMS-Session");
@@ -140,13 +158,6 @@ function trackGamePlay(name, type) {
   });
 }
 
-if (location.pathname.startsWith("/misc/play/")) {
-  document.addEventListener("DOMContentLoaded", () => {
-    const title = document.querySelector("#gameframe .titletext");
-    if (title) trackGamePlay(title.textContent, "hosted");
-  });
-}
-
 script("Injected script 2/3 (USE AN AD BLOCKER PLEASE)");
 
 var tab = localStorage.getItem("tab");
@@ -164,17 +175,14 @@ if (tabData.title) {
   document.title = tabData.title;
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-  // Set the Tab icon if saved tab data is there
-  if (tabData.icon) {
-    var iconLink = document.querySelector('link[rel="icon"]');
-    if (iconLink) {
-      iconLink.href = tabData.icon;
-    } else {
-      console.warn('No link element with rel="icon" found');
-    }
-  }
-});
+// Pages register cleanup here (chat closes its socket). swap.js runs the
+// callbacks when it swaps the page away; on a normal load they never run.
+window.GMSPage = window.GMSPage || {
+  queued: [],
+  onLeave(fn) {
+    if (typeof fn === "function") this.queued.push(fn);
+  },
+};
 
 // ====================================
 // ADS (premium accounts choose theirs in settings)
@@ -197,8 +205,10 @@ function inCodespace() {
 // whichever sources they picked there (stored in "adPrefs"). A Codespace
 // shows none at all.
 function adChoices() {
-  if (inCodespace()) return { partner: false, adsense: false, banners: false };
-  if (!hasPremium()) return { partner: true, adsense: true, banners: true };
+  if (inCodespace())
+    return { partner: false, adsense: false, banners: false, audio: false };
+  if (!hasPremium())
+    return { partner: true, adsense: true, banners: true, audio: true };
 
   let prefs = null;
   try {
@@ -207,12 +217,13 @@ function adChoices() {
     prefs = null;
   }
   if (!prefs || !prefs.enabled) {
-    return { partner: false, adsense: false, banners: false };
+    return { partner: false, adsense: false, banners: false, audio: false };
   }
   return {
     partner: prefs.partner !== false,
     adsense: prefs.adsense !== false,
     banners: prefs.banners !== false,
+    audio: prefs.audio !== false,
   };
 }
 
@@ -224,13 +235,76 @@ function whenDomReady(callback) {
   }
 }
 
+// Removes the slots this visitor gets no ads in and loads the ads embed for
+// the rest. Set by loadAds; run for every page (gmsPageReady).
+let fillAdSlots = () => {};
+let adsEmbed = null; // the load of ads.min.js, once per document
+
+// Loads the 55GMS Ads embed once. Resolves when the script has run, or
+// rejects if it failed to load.
+function loadAdsEmbed() {
+  adsEmbed =
+    adsEmbed ||
+    new Promise((resolve, reject) => {
+      const adsScript = document.createElement("script");
+      adsScript.async = true;
+      // TODO(audio-ads): publish the gms-ads v1.4.0 tag before this ships;
+      // jsDelivr serves nothing for an unpublished tag.
+      adsScript.src =
+        "https://cdn.jsdelivr.net/gh/55gms/gms-ads@1.4.0/embed/dist/ads.min.js";
+      adsScript.integrity =
+        "sha384-3cpo4w4yAYKwDessa82cYCxYQ0VY5tj3rrKSEJeyYvrmkUguCnXTENRasTWWF38X";
+      adsScript.crossOrigin = "anonymous";
+      // Google is not approved on Bunny pull zones, and the server cannot tell
+      // them from 55gms.com, so they ask for campaign ads only (utils/ads.js).
+      if (/\.b-cdn\.net$/i.test(window.location.hostname)) {
+        adsScript.setAttribute("data-endpoint", "/_ads/no-google");
+      }
+      // Video and rewarded calls go under /api, where the session reaches
+      // the edge, so it can tell a Premium account (utils/ads.js): the
+      // cookie, or on Bunny pull zones the X-GMS-Session header that
+      // freshApiRequests adds to every /api fetch, video.min.js's included.
+      adsScript.setAttribute("data-video-endpoint", "/api/_ads");
+      adsScript.onload = () => resolve();
+      adsScript.onerror = () => {
+        adsEmbed = null;
+        reject(new Error("ads embed failed to load"));
+      };
+      document.head.append(adsScript);
+    });
+  return adsEmbed;
+}
+
+// For the music player's audio breaks (named apart from window.GMSAds, the
+// game SDK): the ads embed's video host (with audioBreak), loaded on first
+// use. Null where audio ads are off (a Codespace, or a Premium account that
+// left them off in Settings) or when the embed cannot load.
+window.GMSAdsEmbed = window.GMSAdsEmbed || {
+  ensure() {
+    if (inCodespace() || !adChoices().audio) return Promise.resolve(null);
+    if (!adChoices().banners) {
+      // The embed fills any slot it finds; this visitor turned banners off.
+      document
+        .querySelectorAll("[data-55gms-ad]")
+        .forEach((slot) => slot.removeAttribute("data-55gms-ad"));
+    }
+    return loadAdsEmbed()
+      .then(() => window.__gmsAds?.video())
+      .then((host) =>
+        host && typeof host.audioBreak === "function" ? host : null,
+      )
+      .catch(() => null);
+  },
+};
+
 (function loadAds() {
   const ads = adChoices();
 
   if (!ads.banners) {
     // The slots are in the page markup, so hide them here. (Game pages make
-    // theirs in game-page.js, which leaves them out.)
+    // theirs in game-page.js, which leaves them out.) Kept across page swaps.
     const hideAds = document.createElement("style");
+    hideAds.dataset.gmsKeep = "";
     hideAds.textContent =
       "#adleft, #adright, .bottom-addisplay, .ad-box, .site-ad, .site-ad-rail { display: none !important; }";
     document.head.append(hideAds);
@@ -244,7 +318,7 @@ function whenDomReady(callback) {
   const rewarded = onPlayPage && !inCodespace();
 
   if (ads.banners || rewarded) {
-    whenDomReady(() => {
+    fillAdSlots = () => {
       // 55GMS Ads are served from this origin (/_ads), so they work on every
       // domain. Game pages get their slots from game-page.js. The other pages
       // carry theirs in the markup (.site-ad and .site-ad-rail). One the
@@ -260,26 +334,10 @@ function whenDomReady(callback) {
           .forEach((slot) => slot.removeAttribute("data-55gms-ad"));
       }
       if (!rewarded && !document.querySelector("[data-55gms-ad]")) return;
-
-      const adsScript = document.createElement("script");
-      adsScript.async = true;
-      adsScript.src =
-        "https://cdn.jsdelivr.net/gh/55gms/gms-ads@1.3.1/embed/dist/ads.min.js";
-      adsScript.integrity =
-        "sha384-f12KQdlwgK172JE1uWiVonIk3roy34gOCWwRtns72oA96Fi3ZpUMIKZzk24NYPhF";
-      adsScript.crossOrigin = "anonymous";
-      // Google is not approved on Bunny pull zones, and the server cannot tell
-      // them from 55gms.com, so they ask for campaign ads only (utils/ads.js).
-      if (/\.b-cdn\.net$/i.test(window.location.hostname)) {
-        adsScript.setAttribute("data-endpoint", "/_ads/no-google");
-      }
-      // Video and rewarded calls go under /api, where the session reaches
-      // the edge, so it can tell a Premium account (utils/ads.js): the
-      // cookie, or on Bunny pull zones the X-GMS-Session header that
-      // freshApiRequests adds to every /api fetch, video.min.js's included.
-      adsScript.setAttribute("data-video-endpoint", "/api/_ads");
-      document.head.append(adsScript);
-    });
+      // Loaded once per document: it watches for slots added later (a page
+      // swap.js brings in) and fills them itself.
+      loadAdsEmbed().catch(() => {});
+    };
   }
 
   // The partner script runs only on the main pages (home, games, apps, media,
@@ -338,7 +396,7 @@ function whenDomReady(callback) {
       });
   }
 
-  if (!ads.partner && !ads.adsense && !ads.banners) {
+  if (!ads.partner && !ads.adsense && !ads.banners && !ads.audio) {
     script(
       inCodespace()
         ? "Codespace, skipping ads"
@@ -346,6 +404,27 @@ function whenDomReady(callback) {
     );
   }
 })();
+
+// What every page needs once its content is in place: on a normal load at
+// DOMContentLoaded, and again after swap.js brings in another page. Safe to
+// run twice on one page.
+function gmsPageReady() {
+  if (tabData.title) document.title = tabData.title;
+  if (tabData.icon) {
+    const iconLink = document.querySelector('link[rel="icon"]');
+    if (iconLink) iconLink.href = tabData.icon;
+  }
+  if (location.pathname.startsWith("/misc/play/")) {
+    const title = document.querySelector("#gameframe .titletext");
+    const name = title && title.textContent;
+    if (name && gmsPageReady.tracked !== location.href) {
+      gmsPageReady.tracked = location.href;
+      trackGamePlay(name, "hosted");
+    }
+  }
+  fillAdSlots();
+}
+whenDomReady(gmsPageReady);
 
 // Per-game cloud saves: on site pages, a signed-in browser syncs saves that
 // were waiting (a closed tab, a lost connection) in the background, once the
@@ -359,7 +438,9 @@ function whenDomReady(callback) {
     setTimeout(() => {
       if (window.GMSSaves) return window.GMSSaves.background();
       const script = document.createElement("script");
-      script.src = "/assets/js/cloud-saves.js?v=10";
+      script.src =
+        window.GMSSwap?.assetUrl?.("/assets/js/cloud-saves.js?v=12") ||
+        "/assets/js/cloud-saves.js?v=12";
       script.async = true;
       script.onload = () => window.GMSSaves?.background();
       document.head.appendChild(script);

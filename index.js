@@ -1,27 +1,35 @@
-import express from "express";
-import { createServer } from "http";
+import Fastify from "fastify";
+import cookie from "@fastify/cookie";
+import cors from "@fastify/cors";
+import formbody from "@fastify/formbody";
+import fastifyStatic from "@fastify/static";
+import qs from "qs";
 import { Server as SocketIO } from "socket.io";
 import { createAdapter } from "@socket.io/redis-adapter";
 import { createClient } from "redis";
 import path from "path";
-import { existsSync, readFileSync } from "fs";
+import { existsSync, createReadStream } from "fs";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
-import cors from "cors";
 import "dotenv/config";
 import { Op } from "sequelize";
 import {
   createCompression,
   NO_STORE_HEADERS,
-  setNoStoreHeaders,
   createStaticOptions,
 } from "./utils/httpPerformance.js";
 
+import { createPublicFileSender } from "./utils/publicFiles.js";
+import { decompressBody } from "./utils/requestBody.js";
 import { mountProxyAssets } from "./utils/proxyAssets.js";
 import { mountAds } from "./utils/ads.js";
-import { mountGameAssetFallback } from "./utils/gameAssets.js";
+import { createGameAssetFallback } from "./utils/gameAssets.js";
 import { mountLegacyPlayRedirects } from "./utils/legacyPlayPages.js";
-import { renewSessionCookie, verifyScopedToken } from "./utils/sessionToken.js";
+import {
+  renewSessionCookie,
+  SESSION_HEADER,
+  verifyScopedToken,
+} from "./utils/sessionToken.js";
 import { createChatRoomAdmission } from "./utils/chatRooms.js";
 
 // Production runs the Rust Wisp server (epoxy-server) beside this one, and
@@ -37,10 +45,7 @@ if (!wispExternal) {
 
 import searchRoutes from "./routes/search.js";
 import proxyRoutes from "./routes/music.js";
-import {
-  createKrillionRouter,
-  enableKrillionParty,
-} from "./routes/krillion.js";
+import krillionRoutes, { enableKrillionParty } from "./routes/krillion.js";
 import { warmKrillion } from "./services/krillion.js";
 import { warmKrillionPool } from "./services/krillionPool.js";
 import {
@@ -67,19 +72,7 @@ try {
     throw new Error(`STATIC_ROOT ${staticRoot} does not exist`);
   }
 
-  // manifest.json sits beside the resolved root (built tree only). Its
-  // assetVersion lets the static handler cache this build's ?v= assets for a
-  // year (createStaticOptions re-reads it per deploy); a bad manifest never
-  // stops boot.
-  let manifest = { routes: {} };
   const manifestPath = path.join(path.dirname(staticRoot), "manifest.json");
-  if (existsSync(manifestPath)) {
-    try {
-      manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-    } catch (e) {
-      console.warn(`[static] ignoring unreadable manifest: ${e.message}`);
-    }
-  }
 
   // Chat and accounts load only when their env is set, so a server with no
   // .env (a fresh Codespace, say) still serves games, apps and the proxy.
@@ -91,11 +84,84 @@ try {
     : null;
   const port = process.env.PORT || 8080;
 
-  const app = express();
-  app.use(createCompression());
+  const app = Fastify({
+    bodyLimit: 50 * 1024 * 1024,
+    routerOptions: {
+      caseSensitive: false,
+      ignoreTrailingSlash: true,
+      maxParamLength: 2048,
+    },
+    // Build 4.46 puts the version on the first segment of the function name.
+    rewriteUrl: (req) =>
+      req.url.replace(/^\/api\/1v1\/fn\/v446_/i, "/api/1v1/fn/v446/"),
+  });
+  const server = app.server;
+  const compress = createCompression();
+  app.addHook("onRequest", (req, res, done) => {
+    compress(req.raw, res.raw, done);
+  });
+  app.register(cookie);
+  app.register(cors, {
+    methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE"],
+    strictPreflight: false,
+  });
+  app.register(formbody, { parser: qs.parse });
+  // Cloud saves gzip their larger uploads (cloud-saves.js). Fastify does not
+  // decompress request bodies itself, and bodyLimit counts the result.
+  app.addHook("preParsing", decompressBody);
+  // Some clients post an empty JSON body for actions with no arguments.
+  const parseJson = app.getDefaultJsonParser("error", "error");
+  app.addContentTypeParser(
+    "application/json",
+    { parseAs: "string" },
+    (req, body, done) => {
+      if (!body.length) return done(null, {});
+      // Preserve the previous JSON parser's object/array-only contract.
+      if (!/^\s*[{\[]/.test(body)) {
+        const error = new Error("Expected a JSON object or array");
+        error.statusCode = 400;
+        return done(error);
+      }
+      parseJson(req, body, done);
+    },
+  );
+  app.addHook("preValidation", (req, res, done) => {
+    req.body ??= {};
+    done();
+  });
+
+  const staticOptions = createStaticOptions(manifestPath);
+  const sendPublicFile = createPublicFileSender(staticOptions.setHeaders);
+  app.register(fastifyStatic, {
+    root: staticRoot,
+    dotfiles: "ignore",
+    extensions: ["html"],
+    redirect: true,
+    ...staticOptions,
+  });
+  // Both trees are entirely public. Give sendFile a fixed root for each
+  // so serving a single file doesn't enumerate every game or asset in
+  // its parent directories. More specific routes still take precedence.
+  for (const tree of ["assets", "misc"]) {
+    const root = path.join(staticRoot, tree);
+    app.get(`/${tree}/*`, (req, res) => {
+      // The router strips a trailing slash, but directory indexes need it.
+      const directory = req.url.split("?", 1)[0].endsWith("/");
+      let file = req.params["*"] + (directory ? "/" : "");
+      if (tree === "assets") {
+        // Built pages put the per-build asset version in the path
+        // (/assets/v/<token>/...) so query-stripping CDNs (*.b-cdn.net) give
+        // each deploy its own cache key; map back to the file under assets/.
+        const versioned = /^v\/[\w.-]+\/(.+)$/.exec(file);
+        return sendPublicFile(req, res, versioned ? versioned[1] : file, root);
+      }
+      // The movie pages' own files carry it too: /misc/media/v/<token>/...
+      file = file.replace(/^media\/v\/[\w.-]+\//, "media/");
+      return res.sendFile(file, root);
+    });
+  }
   mountProxyAssets(app);
   mountAds(app, { accounts: features.accounts });
-  const server = createServer(app);
 
   const io = new SocketIO({
     cors: {
@@ -170,38 +236,68 @@ try {
   }
 
   if (features.billing) {
-    // Ahead of express.json: the signature covers the raw request body.
     const { stripeWebhook } = await import("./routes/billing.js");
-    app.post(
-      "/api/stripe/webhook",
-      express.raw({ type: "application/json" }),
-      stripeWebhook,
+    app.register(async function stripe(app) {
+      app.removeContentTypeParser("application/json");
+      app.addContentTypeParser(
+        "application/json",
+        { parseAs: "buffer" },
+        (req, body, done) => done(null, body),
+      );
+      app.post("/api/stripe/webhook", { bodyLimit: 100 * 1024 }, stripeWebhook);
+    });
+  }
+
+  // Bunny can replace Host with the origin host. The player also marks
+  // those requests explicitly. This flag can only suppress renewal.
+  function bunnyMusicRequest(req) {
+    return (
+      req.headers["x-gms-bunny"] === "1" ||
+      /\.b-cdn\.net\.?(?::\d+)?$/i.test(req.hostname) ||
+      /^https?:\/\/[^/]+\.b-cdn\.net\.?(?::\d+)?(?:\/|$)/i.test(
+        req.headers.origin || req.headers.referer,
+      )
     );
   }
 
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ extended: true, limit: "50mb" }));
-  app.use(cors());
-
-  app.use((req, res, next) => {
-    if (path.extname(req.url) === ".js") {
-      res.setHeader("Content-Type", "application/javascript");
+  // The CDN must never share accounts, saves or chats between visitors.
+  // Public routes such as music can override these defaults.
+  app.addHook("onRequest", (req, res, done) => {
+    const route = req.routeOptions.url;
+    if (route?.startsWith("/api/") && !route.startsWith("/api/_ads/")) {
+      res.headers(NO_STORE_HEADERS);
+      if (
+        features.accounts &&
+        route !== "/api/logout" &&
+        route !== "/api/stripe/webhook" &&
+        !route.startsWith("/api/krillion/") &&
+        !(route.startsWith("/api/music/") && bunnyMusicRequest(req)) &&
+        !route.startsWith("/api/music/cover/")
+      ) {
+        renewSessionCookie(req, res);
+      }
     }
-    next();
+    done();
   });
 
-  // API answers depend on who is asking. Without this, a CDN in front of the
-  // site (the Bunny pull zones cache for 30 days) serves one account's
-  // /api/me, saves or chats to everyone. Routes that want caching set their
-  // own header (/api/music and /api/autocomplete do).
-  app.use("/api", (req, res, next) => {
-    setNoStoreHeaders(res);
-    next();
+  // Music handlers may opt into public caching after the renewal hook.
+  app.addHook("onSend", async (req, res, payload) => {
+    if (req.url.startsWith("/music/s/")) {
+      res.headers(NO_STORE_HEADERS);
+      res.header("X-Robots-Tag", "noindex, nofollow");
+      res.header("Referrer-Policy", "no-referrer");
+    }
+    if (
+      req.routeOptions.url?.startsWith("/api/music/") &&
+      (res.hasHeader(SESSION_HEADER) || res.hasHeader("set-cookie"))
+    ) {
+      res.headers(NO_STORE_HEADERS);
+    }
+    return payload;
   });
 
-  // The Krillion daily game's API, from the day's cached answers. It needs no
-  // account or database, so it sits ahead of the feature switches below.
-  app.use("/api/krillion", createKrillionRouter());
+  const api = { prefix: "/api" };
+  app.register(krillionRoutes, { prefix: "/api/krillion" });
   warmKrillion();
   warmKrillionPool();
 
@@ -211,40 +307,54 @@ try {
       import("./routes/users.js"),
       import("./routes/admin.js"),
     ]);
-    app.use("/api", (req, res, next) => {
-      if (req.path !== "/logout") renewSessionCookie(req, res);
-      next();
-    });
-    app.use("/api", auth.default);
-    app.use("/api", users.createUsersRouter({ perGameSaves: features.saves }));
+    app.register(auth.default, api);
+    app.register(users.default, { ...api, perGameSaves: features.saves });
     if (features.saves) {
       const saves = await import("./routes/saves.js");
-      app.use("/api", saves.createSavesRouter({ io }));
+      app.register(saves.default, { ...api, io });
     }
     if (features.billing) {
       const [billing, { recomputePremium }] = await Promise.all([
         import("./routes/billing.js"),
         import("./services/billing.js"),
       ]);
-      app.use("/api", billing.default);
-      app.use("/api", admin.createAdminRouter({ recomputePremium }));
+      app.register(billing.default, api);
+      app.register(admin.default, { ...api, recomputePremium });
     } else {
-      app.use("/api", admin.default);
+      app.register(admin.default, api);
+    }
+    // "Sign in to 55GMS Ads" (routes/adsSignin.js): its page /ads/authorize
+    // and /api/ads/authorize, which needs the /api session cookie. Mounted
+    // here, ahead of the /api feature switches and the static pages.
+    if (process.env.ADS_SIGNIN_PRIVATE_KEY) {
+      if (process.env.ADMIN_TOKEN_SECRET) {
+        const { default: adsSigninRoutes } =
+          await import("./routes/adsSignin.js");
+        app.register(adsSigninRoutes);
+      } else {
+        console.warn(
+          "ADS_SIGNIN_PRIVATE_KEY is set but ADMIN_TOKEN_SECRET is not; sign in to 55GMS Ads is off.",
+        );
+      }
     }
     if (features.onev1) {
-      const [{ createOneV1Router }, game, game446, coins] = await Promise.all([
-        import("./routes/onev1.js"),
-        import("./services/onev1.js"),
-        import("./services/onev1Game446.js"),
-        import("./services/onev1Coins.js"),
-      ]);
-      app.use(
-        "/api",
-        createOneV1Router({ game, game446, coins, billing: features.billing }),
-      );
+      const [{ default: onev1Routes }, game, game446, coins] =
+        await Promise.all([
+          import("./routes/onev1.js"),
+          import("./services/onev1.js"),
+          import("./services/onev1Game446.js"),
+          import("./services/onev1Coins.js"),
+        ]);
+      app.register(onev1Routes, {
+        ...api,
+        game,
+        game446,
+        coins,
+        billing: features.billing,
+      });
     }
     if (features.digdig) {
-      const [{ createDigdigRouter }, { ensureDigdigSchema }] =
+      const [{ default: digdigRoutes }, { ensureDigdigSchema }] =
         await Promise.all([
           import("./routes/digdig.js"),
           import("./services/digdigSchema.js"),
@@ -254,7 +364,20 @@ try {
       await ensureDigdigSchema(features.models.sequelize).catch((error) =>
         console.error("[digdig] creating its tables failed:", error),
       );
-      app.use("/api", createDigdigRouter());
+      app.register(digdigRoutes, api);
+    }
+    if (features.music) {
+      const [{ default: musicLibraryRoutes }, { ensureMusicLibrarySchema }] =
+        await Promise.all([
+          import("./routes/musicLibrary.js"),
+          import("./services/music/librarySchema.js"),
+        ]);
+      // Its tables come with the deploy; a failure leaves the library
+      // unusable but the site and the player up.
+      await ensureMusicLibrarySchema(features.models.sequelize).catch((error) =>
+        console.error("[music] creating the library tables failed:", error),
+      );
+      app.register(musicLibraryRoutes, { prefix: "/api/music/library" });
     }
     // Puffer Party's ratings on 55GMS accounts: the same needs as 1v1.lol.
     if (features.onev1) {
@@ -271,42 +394,94 @@ try {
   }
   if (features.chat) {
     const messaging = await import("./routes/messaging.js");
-    app.use("/api", messaging.default);
+    await features.models.sequelize.query(
+      'ALTER TABLE messages ADD COLUMN IF NOT EXISTS "playlistToken" VARCHAR(32)',
+    );
+    app.register(messaging.default, {
+      ...api,
+      deliverPlaylist: async (message) => {
+        const members = await ChatMember.findAll({
+          where: { chatId: message.chatId },
+          attributes: ["userUuid"],
+          raw: true,
+        });
+        await deliverMessage(io, members, message);
+      },
+    });
   }
-  app.use("/api", searchRoutes);
-  app.use("/api/music", proxyRoutes);
+  app.register(searchRoutes, api);
+  if (!features.music) {
+    // Answered in JSON rather than by the pass-through proxy below.
+    app.all("/api/music/library/*", (req, res) =>
+      res.status(503).send({ error: "unavailable" }),
+    );
+  }
+  app.register(proxyRoutes, { prefix: "/api/music" });
 
   // Calls to a feature that is off are answered in JSON, which is what its
   // callers parse, instead of the 404 page.
-  const featureOff = (req, res) => {
-    res.status(503).json({ error: "This feature is off on this server" });
+  const disabledApis = new Set([
+    ...(features.billing ? [] : ["billing", "stripe"]),
+    ...(features.onev1 ? [] : ["1v1"]),
+    ...(features.digdig ? [] : ["digdig"]),
+    ...(features.saves
+      ? []
+      : ["saves", "saves-sync", "saves-socket-token", "saves-keys"]),
+  ]);
+  const missingApi = (req, res) => {
+    const feature = req.params["*"]?.split("/", 1)[0].toLowerCase();
+    if (!features.accounts || !features.chat || disabledApis.has(feature)) {
+      return res
+        .status(503)
+        .send({ error: "This feature is off on this server" });
+    }
+    return res.callNotFound();
   };
-  if (!features.billing) {
-    app.use(["/api/billing", "/api/stripe"], featureOff);
+  app.all("/api", missingApi);
+  app.all("/api/*", missingApi);
+  if (
+    !features.accounts ||
+    !features.chat ||
+    !features.billing ||
+    !features.music
+  ) {
+    app.addHook("onRequest", disabledPageRedirect(features));
   }
-  if (!features.onev1) {
-    app.use("/api/1v1", featureOff);
-  }
-  if (!features.digdig) {
-    app.use("/api/digdig", featureOff);
-  }
-  if (!features.saves) {
-    app.use(
-      [
-        "/api/saves",
-        "/api/saves-sync",
-        "/api/saves-socket-token",
-        "/api/saves-keys",
-      ],
-      featureOff,
+
+  // Chat's composer relays from its socket. Music sends attachments through
+  // REST, so deliver the stored message to the same rooms from the server.
+  async function deliverMessage(source, chatMembers, message) {
+    const { chatId, senderUuid } = message;
+    source.to(`chat_${chatId}`).emit("new_message", message);
+    const recipientRooms = chatMembers
+      .filter((member) => member.userUuid !== senderUuid)
+      .map((member) => `user_${member.userUuid}`);
+    if (!recipientRooms.length) return;
+
+    // A user viewing this chat in any tab suppresses notifications in
+    // all of their tabs. Fetch the room union across workers in one call.
+    const recipientSockets = await io.in(recipientRooms).fetchSockets();
+    const viewingRooms = new Set(
+      recipientSockets
+        .filter(
+          (recipient) => String(recipient.data.activeChat) === String(chatId),
+        )
+        .map((recipient) => `user_${recipient.data.userUuid}`),
     );
-  }
-  if (!features.accounts || !features.chat) {
-    // What is left under /api belongs to a feature that is off.
-    app.use("/api", featureOff);
-  }
-  if (!features.accounts || !features.chat || !features.billing) {
-    app.use(disabledPageRedirect(features));
+    const notifyRooms = recipientRooms.filter(
+      (room) => !viewingRooms.has(room),
+    );
+    if (notifyRooms.length) {
+      source.to(notifyRooms).emit("new_message_notification", {
+        chatId,
+        content: message.content || "Shared a playlist",
+        id: message.id,
+        senderUuid,
+        senderUsername: message.senderUsername,
+        timestamp: new Date(),
+        isSystem: false,
+      });
+    }
   }
 
   io.on("connection", (socket) => {
@@ -490,7 +665,7 @@ try {
           // Unknown sender: the message is still relayed, unnamed.
         }
 
-        socket.to(`chat_${chatId}`).emit("new_message", {
+        await deliverMessage(socket, chatMembers, {
           chatId,
           content,
           senderUuid,
@@ -500,36 +675,6 @@ try {
           timestamp: new Date(),
           isSystem: false,
         });
-
-        const recipientRooms = chatMembers
-          .filter((member) => member.userUuid !== senderUuid)
-          .map((member) => `user_${member.userUuid}`);
-        if (!recipientRooms.length) return;
-
-        // A user viewing this chat in any tab suppresses notifications in
-        // all of their tabs. Fetch the room union across workers in one call.
-        const recipientSockets = await io.in(recipientRooms).fetchSockets();
-        const viewingRooms = new Set(
-          recipientSockets
-            .filter(
-              (recipient) =>
-                String(recipient.data.activeChat) === String(chatId),
-            )
-            .map((recipient) => `user_${recipient.data.userUuid}`),
-        );
-        const notifyRooms = recipientRooms.filter(
-          (room) => !viewingRooms.has(room),
-        );
-        if (notifyRooms.length) {
-          socket.to(notifyRooms).emit("new_message_notification", {
-            chatId,
-            content,
-            senderUuid,
-            senderUsername: finalSenderUsername,
-            timestamp: new Date(),
-            isSystem: false,
-          });
-        }
       } catch (error) {
         console.error("Error handling message:", error);
         socket.emit("error", "Failed to send message");
@@ -636,28 +781,14 @@ try {
   }, 60000).unref?.();
 
   // Saved tab icons from before the folder was renamed still point at the old path.
-  app.use("/assets/cloaks", (req, res) => {
-    res.redirect(301, "/assets/harry-potter" + req.url);
-  });
-  // The old one-page-per-game play pages go to the shared play page.
+  const redirectCloak = (req, res) =>
+    res.redirect(
+      req.url.replace(/^\/assets\/cloaks/i, "/assets/harry-potter"),
+      301,
+    );
+  app.get("/assets/cloaks", redirectCloak);
+  app.get("/assets/cloaks/*", redirectCloak);
   mountLegacyPlayRedirects(app);
-  app.use(express.static(staticRoot, createStaticOptions(manifestPath)));
-  // Game files that are not on disk are relayed from the 55gms/assets mirror.
-  mountGameAssetFallback(app, staticRoot);
-  app.use((req, res, next) => {
-    // req.path, not req.url: the query string is not part of the file name,
-    // so /choose-handle?next=/chat still finds choose-handle.html.
-    if (req.method === "GET" && !path.extname(req.path)) {
-      const filePath = path.join(staticRoot, req.path + ".html");
-      res.sendFile(filePath, (err) => {
-        if (err) {
-          next();
-        }
-      });
-    } else {
-      next();
-    }
-  });
 
   const routes = [
     { path: "/a", file: "apps.html" },
@@ -673,38 +804,41 @@ try {
     { path: "/premium", file: "premium.html" },
     { path: "/login", file: "login.html" },
     { path: "/signup", file: "signup.html" },
-    { path: "/l", file: "/assets/404/loading.html" },
+    { path: "/l", file: "assets/404/loading.html" },
     { path: "/c", file: "chat.html" },
     { path: "/chat", file: "chat.html" },
+    { path: "/music", file: "music.html" },
   ];
 
   // Old address of the browser page; keep existing bookmarks working.
   app.get("/!", (req, res) => res.redirect("/b"));
 
-  routes.forEach((route) => {
-    app.get(route.path, (req, res) => {
-      res.sendFile(path.join(staticRoot, route.file));
-    });
-  });
+  for (const { path, file } of routes) {
+    app.get(path, (req, res) => sendPublicFile(req, res, file, staticRoot));
+  }
 
-  app.get("/chat/:chatId", (req, res) => {
-    res.sendFile(path.join(staticRoot, "chat.html"));
-  });
+  app.get("/chat/:chatId", (req, res) =>
+    sendPublicFile(req, res, "chat.html", staticRoot),
+  );
+  // The Music page's views are client-side routes (docs/music.md).
+  app.get("/music/*", (req, res) =>
+    sendPublicFile(req, res, "music.html", staticRoot),
+  );
+  app.get("/misc/krillion/party/:code(^[A-Za-z]{4}$)", (req, res) =>
+    res.sendFile("misc/krillion/party/room.html"),
+  );
 
-  // Puffer Party rooms: one page for every room code, which reads the code
-  // from the address (static/assets/js/krillion-page.js).
-  app.get(/^\/misc\/krillion\/party\/[A-Za-z]{4}\/?$/, (req, res) => {
-    res.sendFile(path.join(staticRoot, "misc/krillion/party/room.html"));
-  });
-
-  // A 404 is never cached: a file asked for while a deploy rolls out must
-  // not stay missing at the CDN once it is there.
-  app.use((req, res) => {
-    const notFoundPage = path.join(staticRoot, "404.html");
-    res.status(404).sendFile(notFoundPage, {
-      cacheControl: false,
-      headers: NO_STORE_HEADERS,
-    });
+  // Try the mirror only after local static files. A deploy-time miss must
+  // never stick at the CDN. Stream the error page directly to avoid a
+  // recursive not-found lookup if that file is itself missing.
+  const gameAsset = createGameAssetFallback(staticRoot);
+  app.setNotFoundHandler(async (req, res) => {
+    if (await gameAsset(req, res)) return res;
+    return res
+      .status(404)
+      .headers(NO_STORE_HEADERS)
+      .type("text/html; charset=utf-8")
+      .send(createReadStream(path.join(staticRoot, "404.html")));
   });
 
   server.removeAllListeners("upgrade");
@@ -739,6 +873,7 @@ try {
     console.log(`💬 Chat: ${features.chat ? "on" : "off"}`);
     console.log(`🎯 1v1.lol accounts: ${features.onev1 ? "on" : "off"}`);
     console.log(`⛏️  digdig.io accounts: ${features.digdig ? "on" : "off"}`);
+    console.log(`🎵 Music library: ${features.music ? "on" : "off"}`);
     console.log(`💾 Cloud saves: ${features.saves ? "per game" : "legacy"}`);
     console.log(`🔌 Wisp: ${wisp ? "built in" : "external"}`);
     console.log(`------------------------------------\n`);
@@ -765,16 +900,17 @@ try {
       process.exit(1);
     }, 5000).unref();
 
-    server.close(async () => {
+    app.close(async (error) => {
+      if (error) console.error("Failed to close Fastify:", error);
       console.log("  55GMS has shut down.");
       await Promise.allSettled([
         redisPubClient?.quit(),
         redisSubClient?.quit(),
       ]);
-      process.exit(0);
+      process.exit(error ? 1 : 0);
     });
 
-    // server.close() waits for open connections; end them so it can finish.
+    // app.close() waits for open connections; end them so it can finish.
     io.close();
     for (const socket of upgradedSockets) socket.destroy();
     server.closeAllConnections();
@@ -794,7 +930,7 @@ try {
         const { startSaveRetention } = await import("./services/gameSaves.js");
         startSaveRetention();
       }
-      server.listen({ port });
+      await app.listen({ port: Number(port), host: "::" });
     })
     .catch((error) => {
       console.error("Failed to initialize server dependencies:", error);
